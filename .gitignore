@@ -1,0 +1,15 @@
+# Project outputs (local working data)
+projects/*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# IDE
+.vscode/
+.idea/
+
+# Config with real keys
+config.json

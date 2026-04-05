@@ -1,0 +1,19 @@
+{
+  "minimax": {
+    "api_key": "MOCK",
+    "group_id": "MOCK",
+    "base_url": "https://api.minimax.chat"
+  },
+  "imagen": {
+    "api_key": "MOCK",
+    "location": "us-central1"
+  },
+  "output": {
+    "projects_dir": "projects"
+  },
+  "defaults": {
+    "style": "anime, high quality, cinematic lighting",
+    "negative_prompt": "low quality, blurry, distorted, watermark, text, logo",
+    "video_style": "smooth motion, cinematic, 8fps"
+  }
+}
