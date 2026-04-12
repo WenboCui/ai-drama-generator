@@ -19,7 +19,9 @@ class JsonDataStorage(DataStorageInterface):
         self.base_dir = base_dir
         self.users_file = os.path.join(base_dir, "users.json")
         self.projects_dir = os.path.join(base_dir, "projects")
+        self.categories_dir = os.path.join(base_dir, "categories")
         os.makedirs(self.projects_dir, exist_ok=True)
+        os.makedirs(self.categories_dir, exist_ok=True)
 
     def _load_users(self) -> list[dict]:
         if not os.path.exists(self.users_file):
@@ -101,3 +103,63 @@ class JsonDataStorage(DataStorageInterface):
         filepath = os.path.join(self.projects_dir, f"{project['id']}.json")
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(project, f, ensure_ascii=False, indent=2)
+
+    # ------------------------------------------------------------------
+    # Categories
+    # ------------------------------------------------------------------
+
+    def create_category(self, user_id: str, name: str, description: str) -> dict:
+        category = {
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "name": name,
+            "description": description,
+            "knowledge_base": {
+                "core": {
+                    "characters": [],
+                    "visual_style": "",
+                    "rules": [],
+                    "token_estimate": 0,
+                },
+                "experience": [],
+                "last_review": None,
+                "projects_since_review": 0,
+            },
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self._save_category_file(category)
+        return category
+
+    def list_categories(self, user_id: str) -> list[dict]:
+        categories: list[dict] = []
+        if not os.path.exists(self.categories_dir):
+            return categories
+        for filename in os.listdir(self.categories_dir):
+            if not filename.endswith(".json"):
+                continue
+            filepath = os.path.join(self.categories_dir, filename)
+            with open(filepath, "r", encoding="utf-8") as f:
+                category = json.load(f)
+            if category.get("user_id") == user_id:
+                categories.append(category)
+        return categories
+
+    def get_category(self, category_id: str) -> dict | None:
+        filepath = os.path.join(self.categories_dir, f"{category_id}.json")
+        if not os.path.exists(filepath):
+            return None
+        with open(filepath, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    def save_category(self, category: dict) -> None:
+        self._save_category_file(category)
+
+    def delete_category(self, category_id: str) -> None:
+        filepath = os.path.join(self.categories_dir, f"{category_id}.json")
+        if os.path.exists(filepath):
+            os.remove(filepath)
+
+    def _save_category_file(self, category: dict) -> None:
+        filepath = os.path.join(self.categories_dir, f"{category['id']}.json")
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(category, f, ensure_ascii=False, indent=2)

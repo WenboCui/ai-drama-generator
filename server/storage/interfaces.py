@@ -48,6 +48,34 @@ class DataStorageInterface(ABC):
         """Delete a project by ID."""
         ...
 
+    @abstractmethod
+    def create_category(self, user_id: str, name: str, description: str) -> dict:
+        """Create a new category with empty knowledge base.
+
+        Returns dict with id, user_id, name, description, knowledge_base, created_at.
+        """
+        ...
+
+    @abstractmethod
+    def list_categories(self, user_id: str) -> list[dict]:
+        """List all categories for a user."""
+        ...
+
+    @abstractmethod
+    def get_category(self, category_id: str) -> dict | None:
+        """Get a category by ID. Returns None if not found."""
+        ...
+
+    @abstractmethod
+    def save_category(self, category: dict) -> None:
+        """Save/update a category."""
+        ...
+
+    @abstractmethod
+    def delete_category(self, category_id: str) -> None:
+        """Delete a category by ID."""
+        ...
+
 
 class FileStorageInterface(ABC):
     """Interface for file/blob storage (images, audio, video)."""

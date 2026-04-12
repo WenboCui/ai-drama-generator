@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class CreateProjectRequest(BaseModel):
     name: str
     script: str
+    category_id: str = ""
 
 
 class CreateCharacterRequest(BaseModel):

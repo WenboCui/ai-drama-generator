@@ -49,6 +49,8 @@ def create_project(
     storage: DataStorageInterface = Depends(get_data_storage),
 ):
     project = storage.create_project(user["id"], req.name, req.script)
+    project["category_id"] = req.category_id
+    storage.save_project(project)
     return project
 
 

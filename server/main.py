@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from server.auth.routes import router as auth_router
+from server.categories.routes import router as categories_router
 from server.deps import init_storage
 from server.generation.routes import router as generation_router
 from server.projects.routes import router as projects_router
@@ -32,6 +33,7 @@ def create_app(data_dir: str = "data") -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(projects_router)
+    app.include_router(categories_router)
     app.include_router(generation_router)
 
     @app.get("/api/files/{project_id}/{category}/{filename}")
