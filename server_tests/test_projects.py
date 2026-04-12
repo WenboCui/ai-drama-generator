@@ -68,7 +68,7 @@ async def test_create_and_list_projects(client):
     # List projects
     resp = await client.get("/api/projects", headers=headers)
     assert resp.status_code == 200
-    projects = resp.json()["projects"]
+    projects = resp.json()
     assert len(projects) == 2
     names = {p["name"] for p in projects}
     assert names == {"Project A", "Project B"}

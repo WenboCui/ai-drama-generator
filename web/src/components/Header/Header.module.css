@@ -32,12 +32,37 @@
   opacity: 1;
 }
 
+.left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
 .logo {
   font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.navBtn {
+  background: transparent;
+  border: 1px solid var(--border-primary);
+  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: var(--btn-radius);
+  font-family: var(--font-heading);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.navBtn:hover {
+  border-color: var(--accent-primary);
   color: var(--text-primary);
 }
 

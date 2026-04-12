@@ -1,18 +1,25 @@
+import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useI18n } from '../../contexts/I18nContext';
 import { useAuth } from '../../contexts/AuthContext';
 import styles from './Header.module.css';
 
 export default function Header() {
+  const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang, t } = useI18n();
   const { logout } = useAuth();
 
   return (
     <header className={styles.header}>
-      <div className={styles.logo}>
-        AI Drama <span className={styles.sep}>/</span>
-        <span className={styles.accent}>/</span> Generator
+      <div className={styles.left}>
+        <div className={styles.logo} onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+          AI Drama <span className={styles.sep}>/</span>
+          <span className={styles.accent}>/</span> Generator
+        </div>
+        <button className={styles.navBtn} onClick={() => navigate('/categories')}>
+          {t('categories_title')}
+        </button>
       </div>
       <div className={styles.controls}>
         <button className={styles.btn} onClick={toggleTheme}>
