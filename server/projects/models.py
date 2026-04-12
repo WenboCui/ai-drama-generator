@@ -18,6 +18,11 @@ class UpdateCharacterRequest(BaseModel):
     description: str | None = None
 
 
+class UpdateProjectRequest(BaseModel):
+    name: str | None = None
+    original_script: str | None = None
+
+
 class UpdateSceneRequest(BaseModel):
     step1: dict | None = None
     step2: dict | None = None

@@ -9,6 +9,7 @@ from server.projects.models import (
     CreateCharacterRequest,
     CreateProjectRequest,
     UpdateCharacterRequest,
+    UpdateProjectRequest,
     UpdateSceneRequest,
 )
 from server.storage.interfaces import DataStorageInterface, FileStorageInterface
@@ -38,8 +39,7 @@ def list_projects(
     user: dict = Depends(get_current_user),
     storage: DataStorageInterface = Depends(get_data_storage),
 ):
-    projects = storage.list_projects(user["id"])
-    return {"projects": projects}
+    return storage.list_projects(user["id"])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -59,6 +59,22 @@ def get_project(
     storage: DataStorageInterface = Depends(get_data_storage),
 ):
     return _get_user_project(project_id, user, storage)
+
+
+@router.patch("/{project_id}")
+def update_project(
+    project_id: str,
+    req: UpdateProjectRequest,
+    user: dict = Depends(get_current_user),
+    storage: DataStorageInterface = Depends(get_data_storage),
+):
+    project = _get_user_project(project_id, user, storage)
+    if req.name is not None:
+        project["name"] = req.name
+    if req.original_script is not None:
+        project["original_script"] = req.original_script
+    storage.save_project(project)
+    return project
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)

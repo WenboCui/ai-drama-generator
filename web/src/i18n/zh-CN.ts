@@ -45,6 +45,8 @@ const zhCN: Record<string, string> = {
   video: '视频',
   generate: '生成',
   regenerate: '重新生成',
+  regenerate_storyboard: '重新生成分镜',
+  edit_script: '编辑剧本',
   reset: '重置',
   save: '保存',
   cancel: '取消',

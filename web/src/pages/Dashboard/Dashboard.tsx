@@ -26,8 +26,10 @@ export default function Dashboard() {
     try {
       setLoading(true);
       setError('');
-      const data = await api.get<Project[]>('/api/projects');
-      setProjects(data);
+      const data = await api.get<Project[] | { projects: Project[] }>('/api/projects');
+      // Handle both array and wrapped response formats
+      const list = Array.isArray(data) ? data : (data as any).projects || [];
+      setProjects(list);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
     } finally {

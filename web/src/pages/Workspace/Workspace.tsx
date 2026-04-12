@@ -19,6 +19,7 @@ interface Character {
 interface Project {
   id: string;
   name: string;
+  original_script: string;
   scenes: Scene[];
   characters: Character[];
 }
@@ -37,6 +38,9 @@ export default function Workspace() {
   const { t } = useI18n();
 
   const [projectName, setProjectName] = useState('');
+  const [script, setScript] = useState('');
+  const [showScriptEditor, setShowScriptEditor] = useState(false);
+  const [editingScript, setEditingScript] = useState('');
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [currentStep, setCurrentStep] = useState(1);
@@ -94,6 +98,7 @@ export default function Workspace() {
         setError('');
         const data = await api.get<Project>(`/api/projects/${id}`);
         setProjectName(data.name);
+        setScript(data.original_script || '');
         setCharacters(data.characters || []);
 
         const newScenes = data.scenes || [];
@@ -139,6 +144,33 @@ export default function Workspace() {
     try {
       setGenerating(true);
       setError('');
+      await api.post(`/api/projects/${id}/generate/step1`);
+      await fetchProject(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('error'));
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleSaveScript = async () => {
+    try {
+      setError('');
+      await api.patch(`/api/projects/${id}`, { original_script: editingScript });
+      setScript(editingScript);
+      setShowScriptEditor(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('error'));
+    }
+  };
+
+  const handleSaveScriptAndRegenerate = async () => {
+    try {
+      setGenerating(true);
+      setError('');
+      await api.patch(`/api/projects/${id}`, { original_script: editingScript });
+      setScript(editingScript);
+      setShowScriptEditor(false);
       await api.post(`/api/projects/${id}/generate/step1`);
       await fetchProject(false);
     } catch (err) {
@@ -200,6 +232,54 @@ export default function Workspace() {
             onStepClick={setCurrentStep}
             sceneCounts={sceneCounts}
           />
+
+          {/* Step 1: show script editor + regenerate controls */}
+          {currentStep === 1 && (
+            <div className={styles.scriptSection}>
+              <div className={styles.scriptToolbar}>
+                <button
+                  className={styles.editScriptBtn}
+                  onClick={() => {
+                    setEditingScript(script);
+                    setShowScriptEditor(!showScriptEditor);
+                  }}
+                >
+                  {showScriptEditor ? t('cancel') : t('edit_script')}
+                </button>
+                <button
+                  className={styles.regenerateBtn}
+                  onClick={handleGenerate}
+                  disabled={generating}
+                >
+                  {generating ? t('loading') : t('regenerate_storyboard')}
+                </button>
+              </div>
+              {showScriptEditor && (
+                <div className={styles.scriptEditor}>
+                  <textarea
+                    className={styles.scriptTextarea}
+                    value={editingScript}
+                    onChange={e => setEditingScript(e.target.value)}
+                    rows={6}
+                    placeholder={t('script')}
+                  />
+                  <div className={styles.scriptActions}>
+                    <button className={styles.saveBtn} onClick={handleSaveScript}>
+                      {t('save')}
+                    </button>
+                    <button
+                      className={styles.generateBtn}
+                      onClick={handleSaveScriptAndRegenerate}
+                      disabled={generating}
+                    >
+                      {generating ? t('loading') : t('save') + ' + ' + t('regenerate_storyboard')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className={styles.grid}>
             {scenes.map(scene => (
               <SceneCard
