@@ -1,10 +1,21 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { I18nProvider } from './contexts/I18nContext';
 import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import Header from './components/Header/Header';
 import Login from './pages/Login/Login';
 import Register from './pages/Register/Register';
+import Dashboard from './pages/Dashboard/Dashboard';
+
+function Layout() {
+  return (
+    <>
+      <Header />
+      <Outlet />
+    </>
+  );
+}
 
 function App() {
   return (
@@ -16,9 +27,11 @@ function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route element={<ProtectedRoute />}>
-                <Route path="/" element={<div>Dashboard</div>} />
-                <Route path="/project/:id/characters" element={<div>Characters</div>} />
-                <Route path="/project/:id/workspace" element={<div>Workspace</div>} />
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/project/:id/characters" element={<div>Characters</div>} />
+                  <Route path="/project/:id/workspace" element={<div>Workspace</div>} />
+                </Route>
               </Route>
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
