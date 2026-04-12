@@ -1,5 +1,5 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useI18n } from '../../contexts/I18nContext';
 import styles from './Dashboard.module.css';
@@ -12,15 +12,23 @@ interface Project {
   scene_count?: number;
 }
 
+interface Category {
+  id: string;
+  name: string;
+  description?: string;
+}
+
 export default function Dashboard() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [projects, setProjects] = useState<Project[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newScript, setNewScript] = useState('');
+  const [newCategoryId, setNewCategoryId] = useState('');
 
   const fetchProjects = async () => {
     try {
@@ -30,6 +38,8 @@ export default function Dashboard() {
       // Handle both array and wrapped response formats
       const list = Array.isArray(data) ? data : (data as any).projects || [];
       setProjects(list);
+      const cats = await api.get<Category[]>('/api/categories');
+      setCategories(Array.isArray(cats) ? cats : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
     } finally {
@@ -44,9 +54,10 @@ export default function Dashboard() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/api/projects', { name: newName, script: newScript });
+      await api.post('/api/projects', { name: newName, script: newScript, category_id: newCategoryId });
       setNewName('');
       setNewScript('');
+      setNewCategoryId('');
       setShowCreateForm(false);
       await fetchProjects();
     } catch (err) {
@@ -101,6 +112,23 @@ export default function Dashboard() {
             onChange={e => setNewName(e.target.value)}
             required
           />
+          {categories.length === 0 ? (
+            <div className={styles.error}>
+              {t('no_category_hint')} — <Link to="/categories">{t('categories_title')}</Link>
+            </div>
+          ) : (
+            <select
+              className={styles.input}
+              value={newCategoryId}
+              onChange={e => setNewCategoryId(e.target.value)}
+              required
+            >
+              <option value="">{t('select_category')}</option>
+              {categories.map(cat => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+          )}
           <textarea
             className={styles.textarea}
             placeholder={t('script')}

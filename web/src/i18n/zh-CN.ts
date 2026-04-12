@@ -59,6 +59,24 @@ const zhCN: Record<string, string> = {
   locked: '锁定',
   complete_step_first: '请先完成上一步',
 
+  // Categories
+  categories_title: '类别管理',
+  create_category: '创建类别',
+  category_name: '类别名称',
+  delete_category: '删除类别',
+  no_categories: '暂无类别，点击上方按钮创建',
+  knowledge_summary: '知识库概览',
+  experience_entries: '经验条目',
+  last_review: '上次审查',
+  select_category: '选择类别',
+  brainstorm: '创意引导',
+  start_brainstorm: '开始引导对话',
+  generate_storyboard_btn: '生成分镜',
+  reference_text: '参考台词文本',
+  adaptation_notes: '改编笔记',
+  send: '发送',
+  no_category_hint: '请先在类别管理页面创建一个类别',
+
   // Common
   loading: '加载中...',
   error: '出错了',

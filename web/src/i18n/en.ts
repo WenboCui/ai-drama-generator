@@ -59,6 +59,24 @@ const en: Record<string, string> = {
   locked: 'Locked',
   complete_step_first: 'Please complete the previous step first',
 
+  // Categories
+  categories_title: 'Categories',
+  create_category: 'Create Category',
+  category_name: 'Category Name',
+  delete_category: 'Delete Category',
+  no_categories: 'No categories yet. Create one above.',
+  knowledge_summary: 'Knowledge Summary',
+  experience_entries: 'Experience Entries',
+  last_review: 'Last Review',
+  select_category: 'Select Category',
+  brainstorm: 'Brainstorm',
+  start_brainstorm: 'Start Brainstorm',
+  generate_storyboard_btn: 'Generate Storyboard',
+  reference_text: 'Reference Text',
+  adaptation_notes: 'Adaptation Notes',
+  send: 'Send',
+  no_category_hint: 'Please create a category first in Category Management',
+
   // Common
   loading: 'Loading...',
   error: 'An error occurred',
