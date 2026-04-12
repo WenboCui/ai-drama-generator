@@ -54,12 +54,12 @@ export default function Dashboard() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      await api.post('/api/projects', { name: newName, script: newScript, category_id: newCategoryId });
+      const project = await api.post<{ id: string }>('/api/projects', { name: newName, script: newScript, category_id: newCategoryId });
       setNewName('');
       setNewScript('');
       setNewCategoryId('');
       setShowCreateForm(false);
-      await fetchProjects();
+      navigate(`/project/${project.id}/brainstorm`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
     }
@@ -161,7 +161,7 @@ export default function Dashboard() {
             <div
               key={project.id}
               className={styles.card}
-              onClick={() => navigate(`/project/${project.id}/characters`)}
+              onClick={() => navigate(`/project/${project.id}/brainstorm`)}
             >
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitle}>{project.name}</h3>
