@@ -11,6 +11,37 @@ Add a web-based UI to the existing AI Drama Generator CLI tool. The UI enables u
 - **Storage**: Abstracted behind interfaces; local filesystem + JSON files for now
 - **Auth**: JWT token-based, registration requires admin invite code
 - **Deployment target**: Vercel (frontend) + Python backend (TBD)
+- **i18n**: Chinese / English, user-switchable
+- **Theming**: Two themes (Cyberpunk Violet dark, Warm Neutral light), user-switchable
+
+## Theming
+
+Two built-in themes, switchable via a toggle in the header/settings:
+
+**Theme: Cyberpunk Violet (dark, default)**
+- Background: near-black (#06050e), cards: dark panels with subtle gradients
+- Primary accent: violet (#a75dff), highlight: cyan (#00ffea), selection: pink (#ff32b4)
+- Fonts: Orbitron (headings/labels), JetBrains Mono (body/code)
+- Effects: dot-grid background, noise grain texture, ambient glow blobs, backdrop-filter blur, corner bracket decorations on cards, neon glow on active elements
+- CSS variables for all colors, easy to maintain
+
+**Theme: Warm Neutral (light)**
+- Background: warm off-white (#faf9f7), cards: white with warm gray borders
+- Primary accent: amber (#d97706), success: green (#059669), fail: red (#dc2626)
+- Fonts: system font stack (-apple-system, etc.)
+- Clean, minimal, no special effects
+
+Implementation: CSS variables on `:root` / `[data-theme="dark"]` and `[data-theme="light"]`. Theme preference stored in localStorage and synced to user profile.
+
+## Internationalization (i18n)
+
+Support Chinese (zh-CN) and English (en), switchable via a toggle in the header.
+
+- All UI text (labels, buttons, status badges, error messages, placeholders) in both languages
+- Language strings stored in `src/i18n/zh-CN.ts` and `src/i18n/en.ts` as flat key-value objects
+- React context provides current language and a `t(key)` helper function
+- Language preference stored in localStorage and synced to user profile
+- Default language: Chinese (zh-CN)
 
 ## Pages
 
