@@ -13,3 +13,10 @@ __pycache__/
 
 # Config with real keys
 config.json
+
+# Server data
+data/
+
+# Web frontend
+web/node_modules/
+web/dist/
