@@ -21,7 +21,7 @@
 
 .createBtn {
   background: var(--accent-primary);
-  color: white;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--btn-radius);
   padding: 10px 20px;
@@ -71,6 +71,7 @@
 .input:focus {
   outline: none;
   border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .textarea {
@@ -89,6 +90,7 @@
 .textarea:focus {
   outline: none;
   border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .formActions {
@@ -98,7 +100,7 @@
 
 .submitBtn {
   background: var(--accent-primary);
-  color: white;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--btn-radius);
   padding: 10px 20px;
@@ -108,6 +110,11 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.submitBtn:hover {
+  opacity: 0.85;
 }
 
 .cancelBtn {
@@ -157,6 +164,43 @@
   padding: 24px;
   cursor: pointer;
   transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card::before {
+  top: 4px;
+  left: 4px;
+  border-top: 1px solid var(--accent-primary);
+  border-left: 1px solid var(--accent-primary);
+}
+
+.card::after {
+  bottom: 4px;
+  right: 4px;
+  border-bottom: 1px solid var(--accent-highlight);
+  border-right: 1px solid var(--accent-highlight);
+}
+
+:global([data-theme="dark"]) .card::before,
+:global([data-theme="dark"]) .card::after {
+  opacity: 0.5;
+}
+
+:global([data-theme="dark"]) .card:hover::before,
+:global([data-theme="dark"]) .card:hover::after {
+  opacity: 1;
 }
 
 .card:hover {

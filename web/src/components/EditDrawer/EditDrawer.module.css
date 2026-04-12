@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--bg-overlay);
   z-index: 100;
 }
 
@@ -17,6 +17,26 @@
   overflow-y: auto;
   z-index: 101;
   animation: slideIn 0.3s ease;
+}
+
+:global([data-theme="dark"]) .drawer {
+  border-left: none;
+}
+
+:global([data-theme="dark"]) .drawer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--accent-primary),
+    var(--accent-highlight),
+    var(--accent-selection)
+  );
+  opacity: 0.6;
 }
 
 @keyframes slideIn {
@@ -77,6 +97,7 @@
 .textarea:focus {
   outline: none;
   border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .charChips {
@@ -95,6 +116,11 @@
   cursor: pointer;
   transition: all 0.3s;
   background: transparent;
+}
+
+.chip:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-secondary);
 }
 
 .chipSelected {
@@ -122,6 +148,10 @@
   cursor: pointer;
 }
 
+.btnPrimary:hover {
+  opacity: 0.85;
+}
+
 .btnPrimary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -139,6 +169,11 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   cursor: pointer;
+}
+
+.btnGhost:hover {
+  border-color: var(--text-muted);
+  color: var(--text-muted);
 }
 
 .btnGhost:disabled {

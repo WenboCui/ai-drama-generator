@@ -30,6 +30,25 @@
 .active {
   color: var(--accent-highlight);
   border-color: var(--accent-highlight);
+  position: relative;
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  width: 80%;
+  height: 2px;
+  background: var(--accent-highlight);
+  border-radius: 1px;
+  box-shadow: 0 0 8px var(--accent-highlight);
+}
+
+:global([data-theme="light"]) .active::before {
+  box-shadow: none;
+  background: var(--accent-highlight);
+  opacity: 0.6;
 }
 
 .active:hover {

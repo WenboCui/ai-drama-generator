@@ -18,8 +18,35 @@ a { color: var(--accent-primary); text-decoration: none; }
 
 /* Dark theme effects */
 [data-theme="dark"] body::before {
-  content: ''; position: fixed; inset: 0;
-  background-image: radial-gradient(circle, #a75dff08 1px, transparent 1px);
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--border-glow) 1px, transparent 1px);
   background-size: 32px 32px;
-  pointer-events: none; z-index: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Noise grain texture overlay */
+[data-theme="dark"] #root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.4;
+}
+
+/* Ambient glow blob */
+[data-theme="dark"] body::after {
+  content: '';
+  position: fixed;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(167, 93, 255, 0.06) 0%, transparent 70%);
+  top: -100px;
+  left: -100px;
+  pointer-events: none;
+  z-index: 0;
 }

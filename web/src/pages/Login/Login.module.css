@@ -40,12 +40,13 @@
 .input:focus {
   outline: none;
   border-color: var(--accent-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .button {
   width: 100%;
   background: var(--accent-primary);
-  color: white;
+  color: var(--text-on-accent);
   border: none;
   border-radius: var(--btn-radius);
   padding: 12px;
@@ -55,6 +56,11 @@
   letter-spacing: 2px;
   text-transform: uppercase;
   cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.button:hover {
+  opacity: 0.85;
 }
 
 .error {

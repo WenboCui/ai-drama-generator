@@ -14,17 +14,22 @@
   position: absolute;
   bottom: -1px;
   left: 0;
-  right: 0;
+  width: 100%;
   height: 1px;
   background: linear-gradient(
     90deg,
-    transparent,
+    transparent 5%,
     var(--accent-primary),
     var(--accent-highlight),
-    var(--accent-primary),
-    transparent
+    var(--accent-selection),
+    transparent 95%
   );
   opacity: 0.4;
+}
+
+:global([data-theme="light"]) .header::after {
+  background: var(--border-primary);
+  opacity: 1;
 }
 
 .logo {

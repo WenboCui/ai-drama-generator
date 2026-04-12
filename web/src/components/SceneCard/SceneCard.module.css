@@ -9,6 +9,41 @@
   overflow: hidden;
 }
 
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card::before {
+  top: 4px;
+  left: 4px;
+  border-top: 1px solid var(--accent-primary);
+  border-left: 1px solid var(--accent-primary);
+}
+
+.card::after {
+  bottom: 4px;
+  right: 4px;
+  border-bottom: 1px solid var(--accent-highlight);
+  border-right: 1px solid var(--accent-highlight);
+}
+
+:global([data-theme="dark"]) .card::before,
+:global([data-theme="dark"]) .card::after {
+  opacity: 0.5;
+}
+
+:global([data-theme="dark"]) .card:hover::before,
+:global([data-theme="dark"]) .card:hover::after {
+  opacity: 1;
+}
+
 .card:hover {
   border-color: var(--accent-primary);
   transform: translateY(-2px);
