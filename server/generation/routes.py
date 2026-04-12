@@ -2,9 +2,11 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from server.deps import get_current_user, get_data_storage
+from server.deps import get_current_user, get_data_storage, get_llm_provider
+from server.llm.interface import LLMProviderInterface
+from server.llm.schemas import Storyboard
+from server.pipeline.context import assemble_context, build_story_bible
 from server.storage.interfaces import DataStorageInterface
-from src.models.minimax import analyze_script
 
 router = APIRouter(prefix="/api/projects", tags=["generation"])
 
@@ -21,6 +23,24 @@ def _get_user_project(
     return project
 
 
+def _get_knowledge_context(project: dict, storage: DataStorageInterface) -> str:
+    """Read the category's knowledge_base.core for a project, return as text."""
+    category_id = project.get("category_id")
+    if not category_id:
+        return ""
+    category = storage.get_category(category_id)
+    if category is None:
+        return ""
+    core = category.get("knowledge_base", {}).get("core", {})
+    if not core:
+        return ""
+    # Flatten core dict into readable text
+    parts = []
+    for key, value in core.items():
+        parts.append(f"{key}: {value}")
+    return "\n".join(parts)
+
+
 # ---------------------------------------------------------------------------
 # Step 1 - Generate full storyboard
 # ---------------------------------------------------------------------------
@@ -31,26 +51,41 @@ def generate_storyboard(
     project_id: str,
     user: dict = Depends(get_current_user),
     storage: DataStorageInterface = Depends(get_data_storage),
+    llm: LLMProviderInterface = Depends(get_llm_provider),
 ):
     project = _get_user_project(project_id, user, storage)
 
-    # Call the analysis pipeline
-    result = analyze_script(project["original_script"], project.get("characters", []))
-    storyboard = result.get("storyboard", [])
+    # Build context for LLM call
+    story_bible = build_story_bible(project)
+    knowledge_context = _get_knowledge_context(project, storage)
+    ctx = assemble_context(
+        role="You are a professional storyboard director for short drama videos.",
+        story_bible=story_bible,
+        knowledge_context=knowledge_context,
+        step_input=f"Generate a storyboard from this script:\n\n{project.get('original_script', '')}",
+    )
 
-    # Convert flat storyboard items into nested scene format
+    # Call LLM with structured output
+    result: Storyboard = llm.generate(
+        system_prompt=ctx["system_prompt"],
+        user_prompt=ctx["user_prompt"],
+        output_schema=Storyboard,
+    )
+
+    # Convert StoryboardScene objects into nested scene format
     scenes = []
-    for item in storyboard:
+    for sb_scene in result.scenes:
         scene = {
-            "scene_number": item["scene_number"],
+            "scene_number": sb_scene.scene_id,
             "step1": {
                 "status": "completed",
-                "shot_description": item["shot_description"],
-                "characters_in_shot": item["characters_in_shot"],
-                "setting": item["setting"],
-                "mood": item["mood"],
-                "image_prompt": item["image_prompt"],
-                "negative_prompt": item["negative_prompt"],
+                "shot_description": sb_scene.description,
+                "characters_in_shot": [c.name for c in sb_scene.characters],
+                "setting": sb_scene.setting,
+                "mood": sb_scene.mood,
+                "camera": sb_scene.camera,
+                "image_prompt": "",
+                "negative_prompt": "",
             },
             "step2": {"status": "not_started"},
             "step3": {"status": "not_started"},
