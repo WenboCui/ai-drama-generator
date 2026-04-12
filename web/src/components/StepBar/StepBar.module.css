@@ -1,0 +1,51 @@
+.stepBar {
+  background: var(--bg-secondary);
+  padding: 18px 32px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.step {
+  font-family: var(--font-heading);
+  padding: 10px 20px;
+  border-radius: var(--btn-radius);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border-primary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.step:hover {
+  color: var(--text-muted);
+  border-color: var(--accent-primary);
+}
+
+.active {
+  color: var(--accent-highlight);
+  border-color: var(--accent-highlight);
+}
+
+.active:hover {
+  color: var(--accent-highlight);
+  border-color: var(--accent-highlight);
+}
+
+.connector {
+  width: 16px;
+  height: 1px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.badge {
+  font-size: 9px;
+  margin-left: 6px;
+  color: var(--text-muted);
+}
