@@ -1,7 +1,10 @@
 """FastAPI application factory."""
 
-from fastapi import FastAPI
+import os
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from server.auth.routes import router as auth_router
 from server.deps import init_storage
@@ -30,6 +33,13 @@ def create_app(data_dir: str = "data") -> FastAPI:
     app.include_router(auth_router)
     app.include_router(projects_router)
     app.include_router(generation_router)
+
+    @app.get("/api/files/{project_id}/{category}/{filename}")
+    def serve_file(project_id: str, category: str, filename: str):
+        path = file_storage.get_file_path(project_id, category, filename)
+        if not os.path.exists(path):
+            raise HTTPException(status_code=404, detail="File not found")
+        return FileResponse(path)
 
     return app
 

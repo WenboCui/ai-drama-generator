@@ -2,16 +2,16 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 
-from server.deps import get_current_user, get_data_storage
+from server.deps import get_current_user, get_data_storage, get_file_storage
 from server.projects.models import (
     CreateCharacterRequest,
     CreateProjectRequest,
     UpdateCharacterRequest,
     UpdateSceneRequest,
 )
-from server.storage.interfaces import DataStorageInterface
+from server.storage.interfaces import DataStorageInterface, FileStorageInterface
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -143,6 +143,35 @@ def delete_character(
     if len(project["characters"]) == original_len:
         raise HTTPException(status_code=404, detail="Character not found")
     storage.save_project(project)
+
+
+@router.post(
+    "/{project_id}/characters/{char_id}/images",
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_character_image(
+    project_id: str,
+    char_id: str,
+    file: UploadFile = File(...),
+    user: dict = Depends(get_current_user),
+    storage: DataStorageInterface = Depends(get_data_storage),
+    file_storage: FileStorageInterface = Depends(get_file_storage),
+):
+    project = _get_user_project(project_id, user, storage)
+    for char in project.get("characters", []):
+        if char["id"] == char_id:
+            data = await file.read()
+            ext = ""
+            if file.filename and "." in file.filename:
+                ext = "." + file.filename.rsplit(".", 1)[1].lower()
+            else:
+                ext = ".png"
+            filename = f"{char_id}_{len(char['reference_images'])}{ext}"
+            url = file_storage.save_file(project_id, "characters", filename, data)
+            char["reference_images"].append(url)
+            storage.save_project(project)
+            return {"url": url}
+    raise HTTPException(status_code=404, detail="Character not found")
 
 
 # ---------------------------------------------------------------------------

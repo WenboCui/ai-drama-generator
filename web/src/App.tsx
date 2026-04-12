@@ -7,6 +7,7 @@ import Header from './components/Header/Header';
 import Login from './pages/Login/Login';
 import Register from './pages/Register/Register';
 import Dashboard from './pages/Dashboard/Dashboard';
+import Characters from './pages/Characters/Characters';
 
 function Layout() {
   return (
@@ -29,7 +30,7 @@ function App() {
               <Route element={<ProtectedRoute />}>
                 <Route element={<Layout />}>
                   <Route path="/" element={<Dashboard />} />
-                  <Route path="/project/:id/characters" element={<div>Characters</div>} />
+                  <Route path="/project/:id/characters" element={<Characters />} />
                   <Route path="/project/:id/workspace" element={<div>Workspace</div>} />
                 </Route>
               </Route>
