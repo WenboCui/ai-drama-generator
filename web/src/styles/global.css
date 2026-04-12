@@ -1,0 +1,25 @@
+@import './themes.css';
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+}
+
+a { color: var(--accent-primary); text-decoration: none; }
+
+/* Dark theme effects */
+[data-theme="dark"] body::before {
+  content: ''; position: fixed; inset: 0;
+  background-image: radial-gradient(circle, #a75dff08 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none; z-index: 0;
+}
