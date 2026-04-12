@@ -4,14 +4,32 @@ import { api } from '../../api/client';
 import { useI18n } from '../../contexts/I18nContext';
 import StepBar from '../../components/StepBar/StepBar';
 import SceneCard from '../../components/SceneCard/SceneCard';
+import EditDrawer from '../../components/EditDrawer/EditDrawer';
+import Toast from '../../components/Toast/Toast';
 import type { Scene } from '../../components/SceneCard/SceneCard';
 import styles from './Workspace.module.css';
+
+interface Character {
+  id: string;
+  name: string;
+  description: string;
+  reference_images: string[];
+}
 
 interface Project {
   id: string;
   name: string;
   scenes: Scene[];
+  characters: Character[];
 }
+
+interface ToastItem {
+  id: number;
+  message: string;
+  type: 'success' | 'error';
+}
+
+let toastIdCounter = 0;
 
 export default function Workspace() {
   const { id } = useParams<{ id: string }>();
@@ -20,29 +38,88 @@ export default function Workspace() {
 
   const [projectName, setProjectName] = useState('');
   const [scenes, setScenes] = useState<Scene[]>([]);
+  const [characters, setCharacters] = useState<Character[]>([]);
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedScene, setSelectedScene] = useState<Scene | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const prevScenesRef = useRef<Scene[]>([]);
 
-  // Suppress unused variable warning — selectedScene will be used in Task 10 (drawer)
-  void selectedScene;
+  const addToast = useCallback((message: string, type: 'success' | 'error') => {
+    const newId = ++toastIdCounter;
+    setToasts(prev => [...prev, { id: newId, message, type }]);
+  }, []);
 
-  const fetchProject = useCallback(async (showLoading = false) => {
-    try {
-      if (showLoading) setLoading(true);
-      setError('');
-      const data = await api.get<Project>(`/api/projects/${id}`);
-      setProjectName(data.name);
-      setScenes(data.scenes || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('error'));
-    } finally {
-      if (showLoading) setLoading(false);
-    }
-  }, [id, t]);
+  const dismissToast = useCallback((toastId: number) => {
+    setToasts(prev => prev.filter(t => t.id !== toastId));
+  }, []);
+
+  const detectStatusChanges = useCallback(
+    (oldScenes: Scene[], newScenes: Scene[]) => {
+      for (const newScene of newScenes) {
+        const oldScene = oldScenes.find(s => s.scene_number === newScene.scene_number);
+        if (!oldScene) continue;
+
+        for (let step = 1; step <= 5; step++) {
+          const key = `step${step}` as keyof Scene;
+          const oldStatus = (oldScene[key] as any)?.status;
+          const newStatus = (newScene[key] as any)?.status;
+
+          if (oldStatus === newStatus) continue;
+
+          if (newStatus === 'completed' && oldStatus !== 'completed') {
+            addToast(
+              `Scene #${newScene.scene_number < 10 ? '0' : ''}${newScene.scene_number} - Step ${step} ${t('completed').toLowerCase()}`,
+              'success',
+            );
+          } else if (newStatus === 'failed' && oldStatus !== 'failed') {
+            addToast(
+              `Scene #${newScene.scene_number < 10 ? '0' : ''}${newScene.scene_number} - Step ${step} ${t('failed').toLowerCase()}`,
+              'error',
+            );
+          }
+        }
+      }
+    },
+    [addToast, t],
+  );
+
+  const fetchProject = useCallback(
+    async (showLoading = false) => {
+      try {
+        if (showLoading) setLoading(true);
+        setError('');
+        const data = await api.get<Project>(`/api/projects/${id}`);
+        setProjectName(data.name);
+        setCharacters(data.characters || []);
+
+        const newScenes = data.scenes || [];
+
+        // Detect status transitions (only during polling, not initial load)
+        if (prevScenesRef.current.length > 0) {
+          detectStatusChanges(prevScenesRef.current, newScenes);
+        }
+        prevScenesRef.current = newScenes;
+        setScenes(newScenes);
+
+        // Update selectedScene if it's open, so the drawer reflects latest data
+        if (selectedScene) {
+          const updated = newScenes.find(
+            s => s.scene_number === selectedScene.scene_number,
+          );
+          if (updated) setSelectedScene(updated);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t('error'));
+      } finally {
+        if (showLoading) setLoading(false);
+      }
+    },
+    [id, t, detectStatusChanges, selectedScene],
+  );
 
   useEffect(() => {
     fetchProject(true);
@@ -69,6 +146,11 @@ export default function Workspace() {
     } finally {
       setGenerating(false);
     }
+  };
+
+  const handleDrawerUpdate = () => {
+    // Immediately re-fetch instead of waiting for poll
+    fetchProject(false);
   };
 
   const sceneCounts: Record<number, { total: number; completed: number }> = {};
@@ -130,6 +212,31 @@ export default function Workspace() {
           </div>
         </>
       )}
+
+      {selectedScene && id && (
+        <EditDrawer
+          scene={selectedScene}
+          currentStep={currentStep}
+          characters={characters}
+          projectId={id}
+          onClose={() => setSelectedScene(null)}
+          onUpdate={handleDrawerUpdate}
+        />
+      )}
+
+      {/* Toast stack */}
+      {toasts.map((toast, index) => (
+        <div
+          key={toast.id}
+          style={{ transform: `translateY(-${index * 60}px)` }}
+        >
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onDismiss={() => dismissToast(toast.id)}
+          />
+        </div>
+      ))}
     </div>
   );
 }
