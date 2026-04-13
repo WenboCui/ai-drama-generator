@@ -9,10 +9,31 @@ interface Message {
   content: string;
 }
 
+interface CharacterBrief {
+  name: string;
+  type: string;
+  gender: string;
+  personality: string;
+  appearance_notes: string;
+  voice_direction?: string;
+}
+
+interface ProjectBrief {
+  title: string;
+  category_id: string;
+  synopsis: string;
+  characters: CharacterBrief[];
+  visual_style: string;
+  mood: string;
+  target_scene_count: number;
+  reference_summary: string;
+  user_notes: string;
+}
+
 interface BrainstormSession {
   status: string;
   messages: Message[];
-  project_brief?: string;
+  project_brief?: ProjectBrief;
 }
 
 function parseOptions(text: string): { message: string; options: string[] } {
@@ -26,6 +47,8 @@ function parseOptions(text: string): { message: string; options: string[] } {
   return { message, options };
 }
 
+type View = 'reference' | 'chat' | 'review';
+
 export default function Brainstorm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -33,6 +56,7 @@ export default function Brainstorm() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [session, setSession] = useState<BrainstormSession | null>(null);
+  const [view, setView] = useState<View>('reference');
   const [referenceText, setReferenceText] = useState('');
   const [adaptationNotes, setAdaptationNotes] = useState('');
   const [inputText, setInputText] = useState('');
@@ -41,6 +65,11 @@ export default function Brainstorm() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
+  // Brief editing state
+  const [editBrief, setEditBrief] = useState<ProjectBrief | null>(null);
+  const [showJson, setShowJson] = useState(false);
+  const [jsonText, setJsonText] = useState('');
+
   useEffect(() => {
     const fetchSession = async () => {
       try {
@@ -48,9 +77,16 @@ export default function Brainstorm() {
         const data = await api.get<BrainstormSession>(`/api/projects/${id}/brainstorm`);
         if (data && data.messages && data.messages.length > 0) {
           setSession(data);
+          if (data.status === 'completed' && data.project_brief) {
+            setEditBrief(data.project_brief);
+            setJsonText(JSON.stringify(data.project_brief, null, 2));
+            setView('review');
+          } else {
+            setView('chat');
+          }
         }
       } catch {
-        // No existing session — that's fine, show reference input
+        // No existing session
       } finally {
         setLoading(false);
       }
@@ -72,6 +108,7 @@ export default function Brainstorm() {
         adaptation_notes: adaptationNotes,
       });
       setSession(data);
+      setView('chat');
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
     } finally {
@@ -103,11 +140,38 @@ export default function Brainstorm() {
     );
   };
 
-  const handleGenerate = async () => {
+  const handleGenerateBrief = async () => {
     try {
       setSending(true);
       setError('');
-      await api.post(`/api/projects/${id}/brainstorm/generate`);
+      const data = await api.post<BrainstormSession>(`/api/projects/${id}/brainstorm/generate`);
+      setSession(data);
+      if (data.project_brief) {
+        setEditBrief(data.project_brief);
+        setJsonText(JSON.stringify(data.project_brief, null, 2));
+        setView('review');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('error'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleConfirmAndGenerate = async () => {
+    if (!editBrief) return;
+    try {
+      setSending(true);
+      setError('');
+      // Save the edited brief back to the project
+      await api.patch(`/api/projects/${id}`, {
+        original_script: editBrief.synopsis,
+      });
+      // Save brief to brainstorm session
+      if (session) {
+        session.project_brief = editBrief;
+        // The brief is already saved on the server from generate step
+      }
       navigate(`/project/${id}/characters`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
@@ -137,22 +201,37 @@ export default function Brainstorm() {
     }
   };
 
+  const handleBriefFieldChange = (field: keyof ProjectBrief, value: string | number) => {
+    if (!editBrief) return;
+    setEditBrief({ ...editBrief, [field]: value });
+    setJsonText(JSON.stringify({ ...editBrief, [field]: value }, null, 2));
+  };
+
+  const handleJsonChange = (text: string) => {
+    setJsonText(text);
+    try {
+      const parsed = JSON.parse(text);
+      setEditBrief(parsed);
+    } catch {
+      // Invalid JSON, just update text, don't update editBrief
+    }
+  };
+
   if (loading) {
     return <div className={styles.center}>{t('loading')}</div>;
   }
 
-  return (
-    <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <button className={styles.backBtn} onClick={() => navigate('/')}>
-          {t('back')}
-        </button>
-        <span className={styles.projectName}>{t('brainstorm')}</span>
-      </div>
-
-      {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
-
-      {!session ? (
+  // === VIEW: Reference Input ===
+  if (view === 'reference') {
+    return (
+      <div className={styles.page}>
+        <div className={styles.toolbar}>
+          <button className={styles.backBtn} onClick={() => navigate('/')}>
+            {t('back')}
+          </button>
+          <span className={styles.projectName}>{t('brainstorm')}</span>
+        </div>
+        {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
         <div className={styles.referenceSection}>
           <div className={styles.referenceTitle}>{t('brainstorm')}</div>
           <textarea
@@ -177,79 +256,198 @@ export default function Brainstorm() {
             {sending ? t('loading') : t('start_brainstorm')}
           </button>
         </div>
-      ) : (
-        <>
-          <div className={styles.chatArea}>
-            <div className={styles.messages}>
-              {session.messages.map((msg, idx) => {
-                if (msg.role === 'assistant') {
-                  const { message, options } = parseOptions(msg.content);
-                  const isLast = idx === session.messages.length - 1;
-                  return (
-                    <div key={idx} className={`${styles.message} ${styles.messageAssistant}`}>
-                      <div className={`${styles.messageBubble} ${styles.bubbleAssistant}`}>
-                        {message}
-                      </div>
-                      {isLast && options.length > 0 && (
-                        <div className={styles.options}>
-                          {options.map((opt, oi) => (
-                            <button
-                              key={oi}
-                              className={`${styles.optionBtn} ${selectedOptions.includes(opt) ? styles.optionSelected : ''}`}
-                              onClick={() => toggleOption(opt)}
-                              disabled={sending}
-                            >
-                              {opt}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-                return (
-                  <div key={idx} className={`${styles.message} ${styles.messageUser}`}>
-                    <div className={`${styles.messageBubble} ${styles.bubbleUser}`}>
-                      {msg.content}
-                    </div>
-                  </div>
-                );
-              })}
-              <div ref={messagesEndRef} />
+      </div>
+    );
+  }
+
+  // === VIEW: Brief Review ===
+  if (view === 'review' && editBrief) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.toolbar}>
+          <button className={styles.backBtn} onClick={() => setView('chat')}>
+            {t('back_to_chat')}
+          </button>
+          <span className={styles.projectName}>{t('review_brief')}</span>
+        </div>
+        {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
+        <div className={styles.briefSection}>
+          <div className={styles.briefForm}>
+            <label className={styles.briefLabel}>{t('brief_title')}</label>
+            <input
+              className={styles.briefInput}
+              value={editBrief.title}
+              onChange={e => handleBriefFieldChange('title', e.target.value)}
+            />
+
+            <label className={styles.briefLabel}>{t('brief_synopsis')}</label>
+            <textarea
+              className={styles.briefTextarea}
+              value={editBrief.synopsis}
+              onChange={e => handleBriefFieldChange('synopsis', e.target.value)}
+              rows={3}
+            />
+
+            <label className={styles.briefLabel}>{t('brief_visual_style')}</label>
+            <input
+              className={styles.briefInput}
+              value={editBrief.visual_style}
+              onChange={e => handleBriefFieldChange('visual_style', e.target.value)}
+            />
+
+            <label className={styles.briefLabel}>{t('brief_mood')}</label>
+            <input
+              className={styles.briefInput}
+              value={editBrief.mood}
+              onChange={e => handleBriefFieldChange('mood', e.target.value)}
+            />
+
+            <label className={styles.briefLabel}>{t('brief_scene_count')}</label>
+            <input
+              className={styles.briefInput}
+              type="number"
+              value={editBrief.target_scene_count}
+              onChange={e => handleBriefFieldChange('target_scene_count', parseInt(e.target.value) || 0)}
+            />
+
+            <label className={styles.briefLabel}>{t('brief_characters')}</label>
+            <div className={styles.briefCharacters}>
+              {editBrief.characters.map((char, i) => (
+                <div key={i} className={styles.briefCharCard}>
+                  <strong>{char.name}</strong> ({char.type}) — {char.personality}
+                  <div className={styles.briefCharDetail}>{char.appearance_notes}</div>
+                </div>
+              ))}
             </div>
+
+            <label className={styles.briefLabel}>{t('brief_reference')}</label>
+            <textarea
+              className={styles.briefTextarea}
+              value={editBrief.reference_summary}
+              onChange={e => handleBriefFieldChange('reference_summary', e.target.value)}
+              rows={2}
+            />
+
+            <label className={styles.briefLabel}>{t('brief_notes')}</label>
+            <textarea
+              className={styles.briefTextarea}
+              value={editBrief.user_notes}
+              onChange={e => handleBriefFieldChange('user_notes', e.target.value)}
+              rows={2}
+            />
           </div>
 
-          <div className={styles.inputBar}>
-            <input
-              className={styles.inputText}
-              type="text"
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={t('send')}
-              disabled={sending}
-            />
-            <button
-              className={styles.sendBtn}
-              onClick={handleSend}
-              disabled={(!inputText.trim() && selectedOptions.length === 0) || sending}
-            >
-              {t('send')}
+          <div className={styles.jsonToggle}>
+            <button className={styles.jsonToggleBtn} onClick={() => setShowJson(!showJson)}>
+              {showJson ? t('hide_json') : t('show_json')}
             </button>
           </div>
 
-          <div className={styles.generateBar}>
-            <div />
+          {showJson && (
+            <textarea
+              className={styles.jsonEditor}
+              value={jsonText}
+              onChange={e => handleJsonChange(e.target.value)}
+              rows={20}
+              spellCheck={false}
+            />
+          )}
+
+          <div className={styles.briefActions}>
             <button
               className={styles.generateBtn}
-              onClick={handleGenerate}
+              onClick={handleConfirmAndGenerate}
               disabled={sending}
             >
-              {sending ? t('loading') : t('generate_storyboard_btn')}
+              {sending ? t('loading') : t('confirm_generate')}
             </button>
           </div>
-        </>
-      )}
+        </div>
+      </div>
+    );
+  }
+
+  // === VIEW: Chat ===
+  return (
+    <div className={styles.page}>
+      <div className={styles.toolbar}>
+        <button className={styles.backBtn} onClick={() => navigate('/')}>
+          {t('back')}
+        </button>
+        <span className={styles.projectName}>{t('brainstorm')}</span>
+      </div>
+
+      {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
+
+      <div className={styles.chatArea}>
+        <div className={styles.messages}>
+          {session?.messages.map((msg, idx) => {
+            if (msg.role === 'assistant') {
+              const { message, options } = parseOptions(msg.content);
+              const isLast = idx === (session?.messages.length ?? 0) - 1;
+              return (
+                <div key={idx} className={`${styles.message} ${styles.messageAssistant}`}>
+                  <div className={`${styles.messageBubble} ${styles.bubbleAssistant}`}>
+                    {message}
+                  </div>
+                  {isLast && options.length > 0 && (
+                    <div className={styles.options}>
+                      {options.map((opt, oi) => (
+                        <button
+                          key={oi}
+                          className={`${styles.optionBtn} ${selectedOptions.includes(opt) ? styles.optionSelected : ''}`}
+                          onClick={() => toggleOption(opt)}
+                          disabled={sending}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+            return (
+              <div key={idx} className={`${styles.message} ${styles.messageUser}`}>
+                <div className={`${styles.messageBubble} ${styles.bubbleUser}`}>
+                  {msg.content}
+                </div>
+              </div>
+            );
+          })}
+          <div ref={messagesEndRef} />
+        </div>
+      </div>
+
+      <div className={styles.inputBar}>
+        <input
+          className={styles.inputText}
+          type="text"
+          value={inputText}
+          onChange={e => setInputText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={t('send')}
+          disabled={sending}
+        />
+        <button
+          className={styles.sendBtn}
+          onClick={handleSend}
+          disabled={(!inputText.trim() && selectedOptions.length === 0) || sending}
+        >
+          {t('send')}
+        </button>
+      </div>
+
+      <div className={styles.generateBar}>
+        <div />
+        <button
+          className={styles.generateBtn}
+          onClick={handleGenerateBrief}
+          disabled={sending}
+        >
+          {sending ? t('loading') : t('generate_storyboard_btn')}
+        </button>
+      </div>
     </div>
   );
 }

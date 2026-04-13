@@ -42,7 +42,30 @@
 .generateBtn:hover { background: var(--accent-highlight); color: var(--bg-primary); }
 .generateBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.backBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 8px 16px; font-family: var(--font-body); font-size: 12px; cursor: pointer; }
+.backBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 8px 16px; font-family: var(--font-body); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.backBtn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+
+/* Brief review section */
+.briefSection { padding: 24px 32px; overflow-y: auto; flex: 1; }
+.briefForm { display: flex; flex-direction: column; gap: 4px; max-width: 700px; }
+.briefLabel { font-family: var(--font-heading); font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 12px; }
+.briefInput { background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; }
+.briefInput:focus { outline: none; border-color: var(--accent-primary); }
+.briefTextarea { background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; resize: vertical; }
+.briefTextarea:focus { outline: none; border-color: var(--accent-primary); }
+.briefCharacters { display: flex; flex-direction: column; gap: 8px; }
+.briefCharCard { background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 14px; font-size: 12px; color: var(--text-secondary); }
+.briefCharDetail { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
+
+/* JSON toggle */
+.jsonToggle { margin-top: 20px; }
+.jsonToggleBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 6px 14px; font-family: var(--font-heading); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.jsonToggleBtn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+.jsonEditor { width: 100%; max-width: 700px; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 14px; color: var(--accent-highlight); font-family: var(--font-body); font-size: 12px; line-height: 1.6; resize: vertical; margin-top: 10px; }
+.jsonEditor:focus { outline: none; border-color: var(--accent-primary); }
+
+/* Brief actions */
+.briefActions { margin-top: 24px; display: flex; gap: 10px; padding-bottom: 32px; }
 
 .center { display: flex; justify-content: center; align-items: center; min-height: 60vh; color: var(--text-muted); }
 .error { color: var(--status-failed); font-size: 12px; padding: 8px 0; }

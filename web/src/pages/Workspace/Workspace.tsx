@@ -215,6 +215,12 @@ export default function Workspace() {
         >
           {t('back')}
         </button>
+        <button
+          className={styles.backBtn}
+          onClick={() => navigate(`/project/${id}/brainstorm`)}
+        >
+          {t('edit_brief')}
+        </button>
         <span className={styles.projectName}>{projectName}</span>
       </div>
 
