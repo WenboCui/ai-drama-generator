@@ -11,7 +11,7 @@
   font-family: var(--font-heading);
   padding: 10px 20px;
   border-radius: var(--btn-radius);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
   background: transparent;
@@ -64,7 +64,7 @@
 }
 
 .badge {
-  font-size: 9px;
+  font-size: var(--font-size-label);
   margin-left: 6px;
   color: var(--text-muted);
 }

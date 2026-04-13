@@ -2,17 +2,17 @@
 
 /* Review toolbar */
 .reviewToolbar { padding: 16px 32px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-primary); }
-.reviewTitle { font-family: var(--font-heading); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); }
+.reviewTitle { font-family: var(--font-heading); font-size: var(--font-size-base); letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); }
 
 /* Reference input section */
 .referenceSection { padding: 16px 32px; border-bottom: 1px solid var(--border-primary); }
-.checkboxLabel { display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-size: 11px; color: var(--accent-primary); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; margin-bottom: 12px; }
+.checkboxLabel { display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-size: var(--font-size-sm); color: var(--accent-primary); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; margin-bottom: 12px; }
 .checkbox { accent-color: var(--accent-primary); width: 16px; height: 16px; cursor: pointer; }
 .referenceFields { display: flex; flex-direction: column; gap: 0; transition: opacity 0.3s; }
 .referenceFieldsDisabled { display: flex; flex-direction: column; gap: 0; opacity: 0.3; pointer-events: none; }
-.textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; resize: vertical; margin-bottom: 12px; box-sizing: border-box; }
+.textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: var(--font-size-base); resize: vertical; margin-bottom: 12px; box-sizing: border-box; }
 .textarea:focus { outline: none; border-color: var(--accent-primary); }
-.startBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 10px 24px; font-family: var(--font-heading); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+.startBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 10px 24px; font-family: var(--font-heading); font-size: var(--font-size-sm); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
 .startBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Chat area */
@@ -21,59 +21,59 @@
 .message { margin-bottom: 16px; max-width: 75%; }
 .messageAssistant { margin-right: auto; }
 .messageUser { margin-left: auto; }
-.messageBubble { padding: 12px 16px; border-radius: var(--card-radius); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+.messageBubble { padding: 12px 16px; border-radius: var(--card-radius); font-size: var(--font-size-base); line-height: 1.6; white-space: pre-wrap; }
 .bubbleAssistant { background: var(--bg-card); border: 1px solid var(--border-primary); color: var(--text-secondary); }
 .bubbleUser { background: var(--accent-primary); color: var(--text-on-accent); }
 
 /* Options */
 .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.optionBtn { background: transparent; border: 1px solid var(--accent-highlight); color: var(--accent-highlight); border-radius: var(--btn-radius); padding: 6px 14px; font-family: var(--font-heading); font-size: 10px; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; }
+.optionBtn { background: transparent; border: 1px solid var(--accent-highlight); color: var(--accent-highlight); border-radius: var(--btn-radius); padding: 6px 14px; font-family: var(--font-heading); font-size: var(--font-size-xs); letter-spacing: 1px; cursor: pointer; transition: all 0.2s; }
 .optionBtn:hover { opacity: 0.8; }
 .optionSelected { background: var(--accent-highlight); color: var(--bg-primary); }
 .optionBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Input bar */
 .inputBar { padding: 16px 32px; border-top: 1px solid var(--border-primary); display: flex; gap: 10px; }
-.inputText { flex: 1; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 14px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; }
+.inputText { flex: 1; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 14px; color: var(--text-secondary); font-family: var(--font-body); font-size: var(--font-size-base); }
 .inputText:focus { outline: none; border-color: var(--accent-primary); }
-.sendBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 10px 20px; font-family: var(--font-heading); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.sendBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 10px 20px; font-family: var(--font-heading); font-size: var(--font-size-xs); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
 .sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Generate button bar */
 .generateBar { padding: 12px 32px; border-top: 1px solid var(--border-primary); display: flex; justify-content: space-between; align-items: center; }
-.generateBtn { background: transparent; border: 1px solid var(--accent-highlight); color: var(--accent-highlight); border-radius: var(--btn-radius); padding: 10px 24px; font-family: var(--font-heading); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
+.generateBtn { background: transparent; border: 1px solid var(--accent-highlight); color: var(--accent-highlight); border-radius: var(--btn-radius); padding: 10px 24px; font-family: var(--font-heading); font-size: var(--font-size-sm); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
 .generateBtn:hover { background: var(--accent-highlight); color: var(--bg-primary); }
 .generateBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.backBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 8px 16px; font-family: var(--font-body); font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.backBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 8px 16px; font-family: var(--font-body); font-size: var(--font-size-sm); cursor: pointer; transition: all 0.2s; }
 .backBtn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
 
 /* Brief review section */
 .briefSection { padding: 24px 32px; overflow-y: auto; flex: 1; }
 .briefForm { display: flex; flex-direction: column; gap: 4px; max-width: 700px; }
-.briefLabel { font-family: var(--font-heading); font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 12px; }
-.briefInput { background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; }
+.briefLabel { font-family: var(--font-heading); font-size: var(--font-size-label); color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-top: 12px; }
+.briefInput { background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: var(--font-size-base); }
 .briefInput:focus { outline: none; border-color: var(--accent-primary); }
-.briefTextarea { background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; resize: vertical; }
+.briefTextarea { background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: var(--font-size-base); resize: vertical; }
 .briefTextarea:focus { outline: none; border-color: var(--accent-primary); }
 .briefCharacters { display: flex; flex-direction: column; gap: 8px; }
-.briefCharCard { background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 14px; font-size: 12px; color: var(--text-secondary); }
-.briefCharDetail { color: var(--text-muted); font-size: 11px; margin-top: 4px; }
+.briefCharCard { background: var(--bg-card); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 10px 14px; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.briefCharDetail { color: var(--text-muted); font-size: var(--font-size-sm); margin-top: 4px; }
 
 /* JSON toggle */
 .jsonToggle { margin-top: 20px; }
-.jsonToggleBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 6px 14px; font-family: var(--font-heading); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.jsonToggleBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 6px 14px; font-family: var(--font-heading); font-size: var(--font-size-label); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
 .jsonToggleBtn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
-.jsonEditor { width: 100%; max-width: 700px; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 14px; color: var(--accent-highlight); font-family: var(--font-body); font-size: 12px; line-height: 1.6; resize: vertical; margin-top: 10px; box-sizing: border-box; }
+.jsonEditor { width: 100%; max-width: 700px; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 14px; color: var(--accent-highlight); font-family: var(--font-body); font-size: var(--font-size-sm); line-height: 1.6; resize: vertical; margin-top: 10px; box-sizing: border-box; }
 .jsonEditor:focus { outline: none; border-color: var(--accent-primary); }
 
 /* Brief actions */
 .briefActions { margin-top: 24px; display: flex; gap: 10px; padding-bottom: 32px; }
 
 /* Confirm button uses the workspace generateBtn style */
-.confirmBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 14px 32px; font-family: var(--font-heading); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; }
+.confirmBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 14px 32px; font-family: var(--font-heading); font-size: var(--font-size-sm); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; }
 .confirmBtn:hover { opacity: 0.85; }
 .confirmBtn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .center { display: flex; justify-content: center; align-items: center; min-height: 60vh; color: var(--text-muted); }
-.error { color: var(--status-failed); font-size: 12px; padding: 8px 32px; }
+.error { color: var(--status-failed); font-size: var(--font-size-sm); padding: 8px 32px; }

@@ -24,6 +24,15 @@
   --font-body: 'JetBrains Mono', monospace;
   --card-radius: 3px;
   --btn-radius: 2px;
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 15px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-label: 10px;
+  --font-size-btn: 11px;
+  --font-size-badge: 10px;
 }
 
 [data-theme="light"] {
@@ -52,4 +61,13 @@
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --card-radius: 14px;
   --btn-radius: 8px;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-base: 15px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-label: 11px;
+  --font-size-btn: 13px;
+  --font-size-badge: 11px;
 }
