@@ -5,8 +5,11 @@
 .projectName { font-family: var(--font-heading); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); }
 
 /* Reference input section */
-.referenceSection { padding: 24px 32px; border-bottom: 1px solid var(--border-primary); }
-.referenceTitle { font-family: var(--font-heading); font-size: 13px; color: var(--text-primary); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+.referenceSection { padding: 16px 32px; border-bottom: 1px solid var(--border-primary); }
+.checkboxLabel { display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-size: 11px; color: var(--accent-primary); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; margin-bottom: 12px; }
+.checkbox { accent-color: var(--accent-primary); width: 16px; height: 16px; cursor: pointer; }
+.referenceFields { display: flex; flex-direction: column; gap: 0; transition: opacity 0.3s; }
+.referenceFieldsDisabled { display: flex; flex-direction: column; gap: 0; opacity: 0.3; pointer-events: none; }
 .textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 12px; color: var(--text-secondary); font-family: var(--font-body); font-size: 13px; resize: vertical; margin-bottom: 12px; box-sizing: border-box; }
 .textarea:focus { outline: none; border-color: var(--accent-primary); }
 .startBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 10px 24px; font-family: var(--font-heading); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }

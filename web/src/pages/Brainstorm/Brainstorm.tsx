@@ -47,7 +47,7 @@ function parseOptions(text: string): { message: string; options: string[] } {
   return { message, options };
 }
 
-type View = 'reference' | 'chat' | 'review';
+type View = 'chat' | 'review';
 
 export default function Brainstorm() {
   const { id } = useParams<{ id: string }>();
@@ -56,7 +56,8 @@ export default function Brainstorm() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [session, setSession] = useState<BrainstormSession | null>(null);
-  const [view, setView] = useState<View>('reference');
+  const [view, setView] = useState<View>('chat');
+  const [copyViral, setCopyViral] = useState(false);
   const [referenceText, setReferenceText] = useState('');
   const [adaptationNotes, setAdaptationNotes] = useState('');
   const [inputText, setInputText] = useState('');
@@ -99,13 +100,12 @@ export default function Brainstorm() {
   }, [session?.messages]);
 
   const handleStart = async () => {
-    if (!referenceText.trim()) return;
     try {
       setSending(true);
       setError('');
       const data = await api.post<BrainstormSession>(`/api/projects/${id}/brainstorm/start`, {
-        reference_text: referenceText,
-        adaptation_notes: adaptationNotes,
+        reference_text: copyViral ? referenceText : '',
+        adaptation_notes: copyViral ? adaptationNotes : '',
       });
       setSession(data);
       setView('chat');
@@ -221,45 +221,6 @@ export default function Brainstorm() {
     return <div className={styles.center}>{t('loading')}</div>;
   }
 
-  // === VIEW: Reference Input ===
-  if (view === 'reference') {
-    return (
-      <div className={styles.page}>
-        <div className={styles.toolbar}>
-          <button className={styles.backBtn} onClick={() => navigate('/')}>
-            {t('back')}
-          </button>
-          <span className={styles.projectName}>{t('brainstorm')}</span>
-        </div>
-        {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
-        <div className={styles.referenceSection}>
-          <div className={styles.referenceTitle}>{t('brainstorm')}</div>
-          <textarea
-            className={styles.textarea}
-            placeholder={t('reference_text')}
-            value={referenceText}
-            onChange={e => setReferenceText(e.target.value)}
-            rows={8}
-          />
-          <textarea
-            className={styles.textarea}
-            placeholder={t('adaptation_notes')}
-            value={adaptationNotes}
-            onChange={e => setAdaptationNotes(e.target.value)}
-            rows={4}
-          />
-          <button
-            className={styles.startBtn}
-            onClick={handleStart}
-            disabled={!referenceText.trim() || sending}
-          >
-            {sending ? t('loading') : t('start_brainstorm')}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   // === VIEW: Brief Review ===
   if (view === 'review' && editBrief) {
     return (
@@ -367,7 +328,7 @@ export default function Brainstorm() {
     );
   }
 
-  // === VIEW: Chat ===
+  // === VIEW: Chat (with reference panel) ===
   return (
     <div className={styles.page}>
       <div className={styles.toolbar}>
@@ -378,6 +339,46 @@ export default function Brainstorm() {
       </div>
 
       {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
+
+      {/* Reference section with checkbox toggle */}
+      <div className={styles.referenceSection}>
+        <label className={styles.checkboxLabel}>
+          <input
+            type="checkbox"
+            checked={copyViral}
+            onChange={e => setCopyViral(e.target.checked)}
+            className={styles.checkbox}
+          />
+          {t('copy_viral')}
+        </label>
+        <div className={copyViral ? styles.referenceFields : styles.referenceFieldsDisabled}>
+          <textarea
+            className={styles.textarea}
+            placeholder={t('reference_text')}
+            value={referenceText}
+            onChange={e => setReferenceText(e.target.value)}
+            rows={5}
+            disabled={!copyViral}
+          />
+          <textarea
+            className={styles.textarea}
+            placeholder={t('adaptation_notes')}
+            value={adaptationNotes}
+            onChange={e => setAdaptationNotes(e.target.value)}
+            rows={3}
+            disabled={!copyViral}
+          />
+        </div>
+        {!session && (
+          <button
+            className={styles.startBtn}
+            onClick={handleStart}
+            disabled={sending || (copyViral && !referenceText.trim())}
+          >
+            {sending ? t('loading') : t('start_brainstorm')}
+          </button>
+        )}
+      </div>
 
       <div className={styles.chatArea}>
         <div className={styles.messages}>
