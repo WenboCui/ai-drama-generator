@@ -52,6 +52,9 @@ const zhCN: Record<string, string> = {
   reset: '重置',
   save: '保存',
   cancel: '取消',
+  generate_dialogue: '生成对白',
+  generate_video_prompt: '生成视频提示词',
+  generate_video: '生成视频',
 
   // Status
   not_started: '未开始',

@@ -52,6 +52,9 @@ const en: Record<string, string> = {
   reset: 'Reset',
   save: 'Save',
   cancel: 'Cancel',
+  generate_dialogue: 'Generate Dialogue',
+  generate_video_prompt: 'Generate Video Prompt',
+  generate_video: 'Generate Video',
 
   // Status
   not_started: 'Not Started',

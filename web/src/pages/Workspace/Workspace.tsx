@@ -5,6 +5,7 @@ import { useI18n } from '../../contexts/I18nContext';
 import StepBar from '../../components/StepBar/StepBar';
 import SceneCard from '../../components/SceneCard/SceneCard';
 import EditDrawer from '../../components/EditDrawer/EditDrawer';
+import BrainstormPanel from '../../components/BrainstormPanel/BrainstormPanel';
 import Toast from '../../components/Toast/Toast';
 import type { Scene } from '../../components/SceneCard/SceneCard';
 import styles from './Workspace.module.css';
@@ -16,12 +17,17 @@ interface Character {
   reference_images: string[];
 }
 
+interface BrainstormSessionSummary {
+  status: string;
+}
+
 interface Project {
   id: string;
   name: string;
   original_script: string;
   scenes: Scene[];
   characters: Character[];
+  brainstorm_session?: BrainstormSessionSummary;
 }
 
 interface ToastItem {
@@ -43,7 +49,8 @@ export default function Workspace() {
   const [editingScript, setEditingScript] = useState('');
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
-  const [currentStep, setCurrentStep] = useState(1);
+  const [brainstormStatus, setBrainstormStatus] = useState<string>('');
+  const [currentStep, setCurrentStep] = useState(0);
   const [selectedScene, setSelectedScene] = useState<Scene | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -52,6 +59,7 @@ export default function Workspace() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const prevScenesRef = useRef<Scene[]>([]);
   const selectedSceneRef = useRef<Scene | null>(null);
+  const initialLoadRef = useRef(true);
 
   const updateSelectedScene = useCallback((scene: Scene | null) => {
     selectedSceneRef.current = scene;
@@ -106,6 +114,7 @@ export default function Workspace() {
         setProjectName(data.name);
         setScript(data.original_script || '');
         setCharacters(data.characters || []);
+        setBrainstormStatus(data.brainstorm_session?.status || '');
 
         const newScenes = data.scenes || [];
 
@@ -115,6 +124,16 @@ export default function Workspace() {
         }
         prevScenesRef.current = newScenes;
         setScenes(newScenes);
+
+        // On initial load, default to step 0 if no scenes, otherwise step 1
+        if (initialLoadRef.current) {
+          initialLoadRef.current = false;
+          if (newScenes.length > 0) {
+            setCurrentStep(1);
+          } else {
+            setCurrentStep(0);
+          }
+        }
 
         // Update selectedScene if it's open, so the drawer reflects latest data
         if (selectedSceneRef.current) {
@@ -191,7 +210,18 @@ export default function Workspace() {
     fetchProject(false);
   };
 
+  const handleStoryboardGenerated = () => {
+    // After brainstorm confirms brief and generates storyboard, switch to Step 1
+    setCurrentStep(1);
+    fetchProject(false);
+  };
+
   const sceneCounts: Record<number, { total: number; completed: number }> = {};
+  // Step 0: completed if brainstorm session is completed
+  sceneCounts[0] = {
+    total: 1,
+    completed: brainstormStatus === 'completed' ? 1 : 0,
+  };
   for (let step = 1; step <= 5; step++) {
     const key = `step${step}` as keyof Scene;
     const total = scenes.length;
@@ -215,97 +245,104 @@ export default function Workspace() {
         >
           {t('back')}
         </button>
-        <button
-          className={styles.backBtn}
-          onClick={() => navigate(`/project/${id}/brainstorm`)}
-        >
-          {t('edit_brief')}
-        </button>
         <span className={styles.projectName}>{projectName}</span>
       </div>
 
       {error && <div className={styles.error}>{error}</div>}
 
-      {scenes.length === 0 ? (
-        <div className={styles.emptyState}>
-          <p className={styles.emptyText}>{t('storyboard')}</p>
-          <button
-            className={styles.generateBtn}
-            onClick={handleGenerate}
-            disabled={generating}
-          >
-            {generating ? t('loading') : t('generate') + ' ' + t('storyboard')}
-          </button>
-        </div>
-      ) : (
-        <>
-          <StepBar
-            activeStep={currentStep}
-            onStepClick={setCurrentStep}
-            sceneCounts={sceneCounts}
-          />
+      <StepBar
+        activeStep={currentStep}
+        onStepClick={setCurrentStep}
+        sceneCounts={sceneCounts}
+      />
 
-          {/* Step 1: show script editor + regenerate controls */}
-          {currentStep === 1 && (
-            <div className={styles.scriptSection}>
-              <div className={styles.scriptToolbar}>
-                <button
-                  className={styles.editScriptBtn}
-                  onClick={() => {
-                    setEditingScript(script);
-                    setShowScriptEditor(!showScriptEditor);
-                  }}
-                >
-                  {showScriptEditor ? t('cancel') : t('edit_script')}
-                </button>
-                <button
-                  className={styles.regenerateBtn}
-                  onClick={handleGenerate}
-                  disabled={generating}
-                >
-                  {generating ? t('loading') : t('regenerate_storyboard')}
-                </button>
-              </div>
-              {showScriptEditor && (
-                <div className={styles.scriptEditor}>
-                  <textarea
-                    className={styles.scriptTextarea}
-                    value={editingScript}
-                    onChange={e => setEditingScript(e.target.value)}
-                    rows={6}
-                    placeholder={t('script')}
-                  />
-                  <div className={styles.scriptActions}>
-                    <button className={styles.saveBtn} onClick={handleSaveScript}>
-                      {t('save')}
+      {/* Step 0: Brainstorm Panel */}
+      {currentStep === 0 && id && (
+        <BrainstormPanel
+          projectId={id}
+          onStoryboardGenerated={handleStoryboardGenerated}
+        />
+      )}
+
+      {/* Steps 1-5: Card grid + edit drawer */}
+      {currentStep >= 1 && (
+        <>
+          {scenes.length === 0 ? (
+            <div className={styles.emptyState}>
+              <p className={styles.emptyText}>{t('storyboard')}</p>
+              <button
+                className={styles.generateBtn}
+                onClick={handleGenerate}
+                disabled={generating}
+              >
+                {generating ? t('loading') : t('generate') + ' ' + t('storyboard')}
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Step 1: show script editor + regenerate controls */}
+              {currentStep === 1 && (
+                <div className={styles.scriptSection}>
+                  <div className={styles.scriptToolbar}>
+                    <button
+                      className={styles.editScriptBtn}
+                      onClick={() => {
+                        setEditingScript(script);
+                        setShowScriptEditor(!showScriptEditor);
+                      }}
+                    >
+                      {showScriptEditor ? t('cancel') : t('edit_script')}
                     </button>
                     <button
-                      className={styles.generateBtn}
-                      onClick={handleSaveScriptAndRegenerate}
+                      className={styles.regenerateBtn}
+                      onClick={handleGenerate}
                       disabled={generating}
                     >
-                      {generating ? t('loading') : t('save') + ' + ' + t('regenerate_storyboard')}
+                      {generating ? t('loading') : t('regenerate_storyboard')}
                     </button>
                   </div>
+                  {showScriptEditor && (
+                    <div className={styles.scriptEditor}>
+                      <textarea
+                        className={styles.scriptTextarea}
+                        value={editingScript}
+                        onChange={e => setEditingScript(e.target.value)}
+                        rows={6}
+                        placeholder={t('script')}
+                      />
+                      <div className={styles.scriptActions}>
+                        <button className={styles.saveBtn} onClick={handleSaveScript}>
+                          {t('save')}
+                        </button>
+                        <button
+                          className={styles.generateBtn}
+                          onClick={handleSaveScriptAndRegenerate}
+                          disabled={generating}
+                        >
+                          {generating ? t('loading') : t('save') + ' + ' + t('regenerate_storyboard')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          )}
 
-          <div className={styles.grid}>
-            {scenes.map(scene => (
-              <SceneCard
-                key={scene.scene_number}
-                scene={scene}
-                currentStep={currentStep}
-                onClick={() => updateSelectedScene(scene)}
-              />
-            ))}
-          </div>
+              <div className={styles.grid}>
+                {scenes.map(scene => (
+                  <SceneCard
+                    key={scene.scene_number}
+                    scene={scene}
+                    currentStep={currentStep}
+                    onClick={() => updateSelectedScene(scene)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
 
-      {selectedScene && id && (
+      {selectedScene && id && currentStep >= 1 && (
         <EditDrawer
           scene={selectedScene}
           currentStep={currentStep}

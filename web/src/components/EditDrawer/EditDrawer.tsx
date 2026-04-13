@@ -236,6 +236,9 @@ function Step2Content({
   );
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [advanceStatus, setAdvanceStatus] = useState<'idle' | 'generating' | 'done'>(
+    (scene.step3 as any)?.status === 'completed' ? 'done' : 'idle'
+  );
 
   const charsInShot: string[] = (scene.step1 as any)?.characters_in_shot || [];
 
@@ -255,6 +258,23 @@ function Step2Content({
     // Reference image upload endpoint not yet implemented
     console.log('Reference image upload:', file.name, `for project ${projectId}, scene ${sceneNum}`);
   };
+
+  const handleAdvance = async () => {
+    try {
+      setAdvanceStatus('generating');
+      await api.post(`/api/projects/${projectId}/scenes/${sceneNum}/generate/step3`);
+      setAdvanceStatus('done');
+      onUpdate();
+    } catch {
+      setAdvanceStatus('idle');
+    }
+  };
+
+  const advanceLabel = advanceStatus === 'generating'
+    ? t('loading')
+    : advanceStatus === 'done'
+    ? `${t('completed')} - ${t('dialogue')}`
+    : t('generate_dialogue');
 
   return (
     <>
@@ -312,6 +332,17 @@ function Step2Content({
           {t('generate')} {t('scene_images')}
         </button>
       </div>
+
+      <div className={styles.divider} />
+
+      <div className={styles.label}>{t('next_step')}</div>
+      <button
+        className={advanceStatus === 'done' ? styles.btnDone : styles.btnAdvance}
+        onClick={handleAdvance}
+        disabled={advanceStatus === 'generating'}
+      >
+        {advanceLabel}
+      </button>
     </>
   );
 }
@@ -349,6 +380,9 @@ function Step3Content({
 
   const [text, setText] = useState(dialogueLines);
   const [busy, setBusy] = useState(false);
+  const [advanceStatus, setAdvanceStatus] = useState<'idle' | 'generating' | 'done'>(
+    (scene.step4 as any)?.status === 'completed' ? 'done' : 'idle'
+  );
 
   const handleRegenerate = async () => {
     try {
@@ -387,6 +421,23 @@ function Step3Content({
     }
   };
 
+  const handleAdvance = async () => {
+    try {
+      setAdvanceStatus('generating');
+      await api.post(`/api/projects/${projectId}/scenes/${sceneNum}/generate/step4`);
+      setAdvanceStatus('done');
+      onUpdate();
+    } catch {
+      setAdvanceStatus('idle');
+    }
+  };
+
+  const advanceLabel = advanceStatus === 'generating'
+    ? t('loading')
+    : advanceStatus === 'done'
+    ? `${t('completed')} - ${t('video_prompts')}`
+    : t('generate_video_prompt');
+
   return (
     <>
       <div className={styles.label}>{t('dialogue')}</div>
@@ -405,6 +456,17 @@ function Step3Content({
           {t('regenerate')}
         </button>
       </div>
+
+      <div className={styles.divider} />
+
+      <div className={styles.label}>{t('next_step')}</div>
+      <button
+        className={advanceStatus === 'done' ? styles.btnDone : styles.btnAdvance}
+        onClick={handleAdvance}
+        disabled={advanceStatus === 'generating'}
+      >
+        {advanceLabel}
+      </button>
     </>
   );
 }
@@ -427,6 +489,9 @@ function Step4Content({
   const { t } = useI18n();
   const [prompt, setPrompt] = useState(scene.step4?.video_prompt || '');
   const [busy, setBusy] = useState(false);
+  const [advanceStatus, setAdvanceStatus] = useState<'idle' | 'generating' | 'done'>(
+    (scene.step5 as any)?.status === 'completed' ? 'done' : 'idle'
+  );
 
   const handleRegenerate = async () => {
     try {
@@ -454,6 +519,23 @@ function Step4Content({
     }
   };
 
+  const handleAdvance = async () => {
+    try {
+      setAdvanceStatus('generating');
+      await api.post(`/api/projects/${projectId}/scenes/${sceneNum}/generate/step5`);
+      setAdvanceStatus('done');
+      onUpdate();
+    } catch {
+      setAdvanceStatus('idle');
+    }
+  };
+
+  const advanceLabel = advanceStatus === 'generating'
+    ? t('loading')
+    : advanceStatus === 'done'
+    ? `${t('completed')} - ${t('video')}`
+    : t('generate_video');
+
   return (
     <>
       <div className={styles.label}>{t('video_prompts')}</div>
@@ -472,6 +554,17 @@ function Step4Content({
           {t('regenerate')}
         </button>
       </div>
+
+      <div className={styles.divider} />
+
+      <div className={styles.label}>{t('next_step')}</div>
+      <button
+        className={advanceStatus === 'done' ? styles.btnDone : styles.btnAdvance}
+        onClick={handleAdvance}
+        disabled={advanceStatus === 'generating'}
+      >
+        {advanceLabel}
+      </button>
     </>
   );
 }

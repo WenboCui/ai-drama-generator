@@ -2,6 +2,7 @@ import { useI18n } from '../../contexts/I18nContext';
 import styles from './StepBar.module.css';
 
 const STEP_LABELS: Record<number, string> = {
+  0: 'brainstorm',
   1: 'storyboard',
   2: 'scene_images',
   3: 'dialogue',
@@ -20,7 +21,7 @@ export default function StepBar({ activeStep, onStepClick, sceneCounts }: StepBa
 
   return (
     <div className={styles.stepBar}>
-      {[1, 2, 3, 4, 5].map((step, idx) => (
+      {[0, 1, 2, 3, 4, 5].map((step, idx) => (
         <span key={step} style={{ display: 'contents' }}>
           {idx > 0 && <div className={styles.connector} />}
           <button

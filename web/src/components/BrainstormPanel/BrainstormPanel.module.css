@@ -1,8 +1,8 @@
-.page { display: flex; flex-direction: column; height: calc(100vh - 60px); padding: 0; }
+.panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
-/* Toolbar */
-.toolbar { padding: 16px 32px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-primary); }
-.projectName { font-family: var(--font-heading); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); }
+/* Review toolbar */
+.reviewToolbar { padding: 16px 32px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-primary); }
+.reviewTitle { font-family: var(--font-heading); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); }
 
 /* Reference input section */
 .referenceSection { padding: 16px 32px; border-bottom: 1px solid var(--border-primary); }
@@ -64,11 +64,16 @@
 .jsonToggle { margin-top: 20px; }
 .jsonToggleBtn { background: transparent; border: 1px solid var(--border-primary); color: var(--text-muted); border-radius: var(--btn-radius); padding: 6px 14px; font-family: var(--font-heading); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
 .jsonToggleBtn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
-.jsonEditor { width: 100%; max-width: 700px; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 14px; color: var(--accent-highlight); font-family: var(--font-body); font-size: 12px; line-height: 1.6; resize: vertical; margin-top: 10px; }
+.jsonEditor { width: 100%; max-width: 700px; background: var(--bg-input); border: 1px solid var(--border-primary); border-radius: var(--btn-radius); padding: 14px; color: var(--accent-highlight); font-family: var(--font-body); font-size: 12px; line-height: 1.6; resize: vertical; margin-top: 10px; box-sizing: border-box; }
 .jsonEditor:focus { outline: none; border-color: var(--accent-primary); }
 
 /* Brief actions */
 .briefActions { margin-top: 24px; display: flex; gap: 10px; padding-bottom: 32px; }
 
+/* Confirm button uses the workspace generateBtn style */
+.confirmBtn { background: var(--accent-primary); color: var(--text-on-accent); border: none; border-radius: var(--btn-radius); padding: 14px 32px; font-family: var(--font-heading); font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s; }
+.confirmBtn:hover { opacity: 0.85; }
+.confirmBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .center { display: flex; justify-content: center; align-items: center; min-height: 60vh; color: var(--text-muted); }
-.error { color: var(--status-failed); font-size: 12px; padding: 8px 0; }
+.error { color: var(--status-failed); font-size: 12px; padding: 8px 32px; }

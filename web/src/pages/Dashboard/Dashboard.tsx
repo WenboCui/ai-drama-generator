@@ -59,7 +59,7 @@ export default function Dashboard() {
       setNewScript('');
       setNewCategoryId('');
       setShowCreateForm(false);
-      navigate(`/project/${project.id}/brainstorm`);
+      navigate(`/project/${project.id}/characters`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
     }
@@ -161,7 +161,7 @@ export default function Dashboard() {
             <div
               key={project.id}
               className={styles.card}
-              onClick={() => navigate(`/project/${project.id}/brainstorm`)}
+              onClick={() => navigate(`/project/${project.id}/characters`)}
             >
               <div className={styles.cardHeader}>
                 <h3 className={styles.cardTitle}>{project.name}</h3>

@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useI18n } from '../../contexts/I18nContext';
-import styles from './Brainstorm.module.css';
+import styles from './BrainstormPanel.module.css';
 
 interface Message {
   role: 'assistant' | 'user';
@@ -49,9 +48,12 @@ function parseOptions(text: string): { message: string; options: string[] } {
 
 type View = 'chat' | 'review';
 
-export default function Brainstorm() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+interface BrainstormPanelProps {
+  projectId: string;
+  onStoryboardGenerated: () => void;
+}
+
+export default function BrainstormPanel({ projectId, onStoryboardGenerated }: BrainstormPanelProps) {
   const { t } = useI18n();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -75,7 +77,7 @@ export default function Brainstorm() {
     const fetchSession = async () => {
       try {
         setLoading(true);
-        const data = await api.get<BrainstormSession>(`/api/projects/${id}/brainstorm`);
+        const data = await api.get<BrainstormSession>(`/api/projects/${projectId}/brainstorm`);
         if (data && data.messages && data.messages.length > 0) {
           setSession(data);
           if (data.status === 'completed' && data.project_brief) {
@@ -93,7 +95,7 @@ export default function Brainstorm() {
       }
     };
     fetchSession();
-  }, [id]);
+  }, [projectId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -103,7 +105,7 @@ export default function Brainstorm() {
     try {
       setSending(true);
       setError('');
-      const data = await api.post<BrainstormSession>(`/api/projects/${id}/brainstorm/start`, {
+      const data = await api.post<BrainstormSession>(`/api/projects/${projectId}/brainstorm/start`, {
         reference_text: copyViral ? referenceText : '',
         adaptation_notes: copyViral ? adaptationNotes : '',
       });
@@ -123,7 +125,7 @@ export default function Brainstorm() {
       setError('');
       setInputText('');
       setSelectedOptions([]);
-      const data = await api.post<BrainstormSession>(`/api/projects/${id}/brainstorm/reply`, {
+      const data = await api.post<BrainstormSession>(`/api/projects/${projectId}/brainstorm/reply`, {
         content,
       });
       setSession(data);
@@ -144,7 +146,7 @@ export default function Brainstorm() {
     try {
       setSending(true);
       setError('');
-      const data = await api.post<BrainstormSession>(`/api/projects/${id}/brainstorm/generate`);
+      const data = await api.post<BrainstormSession>(`/api/projects/${projectId}/brainstorm/generate`);
       setSession(data);
       if (data.project_brief) {
         setEditBrief(data.project_brief);
@@ -164,15 +166,13 @@ export default function Brainstorm() {
       setSending(true);
       setError('');
       // Save the edited brief back to the project
-      await api.patch(`/api/projects/${id}`, {
+      await api.patch(`/api/projects/${projectId}`, {
         original_script: editBrief.synopsis,
       });
-      // Save brief to brainstorm session
-      if (session) {
-        session.project_brief = editBrief;
-        // The brief is already saved on the server from generate step
-      }
-      navigate(`/project/${id}/characters`);
+      // Generate storyboard (step 1)
+      await api.post(`/api/projects/${projectId}/generate/step1`);
+      // Auto-switch to Step 1
+      onStoryboardGenerated();
     } catch (err) {
       setError(err instanceof Error ? err.message : t('error'));
     } finally {
@@ -224,14 +224,14 @@ export default function Brainstorm() {
   // === VIEW: Brief Review ===
   if (view === 'review' && editBrief) {
     return (
-      <div className={styles.page}>
-        <div className={styles.toolbar}>
+      <div className={styles.panel}>
+        <div className={styles.reviewToolbar}>
           <button className={styles.backBtn} onClick={() => setView('chat')}>
             {t('back_to_chat')}
           </button>
-          <span className={styles.projectName}>{t('review_brief')}</span>
+          <span className={styles.reviewTitle}>{t('review_brief')}</span>
         </div>
-        {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
+        {error && <div className={styles.error}>{error}</div>}
         <div className={styles.briefSection}>
           <div className={styles.briefForm}>
             <label className={styles.briefLabel}>{t('brief_title')}</label>
@@ -316,7 +316,7 @@ export default function Brainstorm() {
 
           <div className={styles.briefActions}>
             <button
-              className={styles.generateBtn}
+              className={styles.confirmBtn}
               onClick={handleConfirmAndGenerate}
               disabled={sending}
             >
@@ -330,15 +330,8 @@ export default function Brainstorm() {
 
   // === VIEW: Chat (with reference panel) ===
   return (
-    <div className={styles.page}>
-      <div className={styles.toolbar}>
-        <button className={styles.backBtn} onClick={() => navigate('/')}>
-          {t('back')}
-        </button>
-        <span className={styles.projectName}>{t('brainstorm')}</span>
-      </div>
-
-      {error && <div className={styles.error} style={{ padding: '0 32px' }}>{error}</div>}
+    <div className={styles.panel}>
+      {error && <div className={styles.error}>{error}</div>}
 
       {/* Reference section with checkbox toggle */}
       <div className={styles.referenceSection}>
