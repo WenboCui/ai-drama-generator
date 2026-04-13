@@ -585,18 +585,12 @@ function Step5Content({
   onUpdate: () => void;
 }) {
   const { t } = useI18n();
-  const [videoPrompt, setVideoPrompt] = useState(scene.step4?.video_prompt || '');
+  // Build the full step4 JSON for display/editing
+  const step4Data = scene.step4 || {};
+  const [jsonText, setJsonText] = useState(JSON.stringify(step4Data, null, 2));
   const [busy, setBusy] = useState(false);
 
   const imagePath = (scene.step2 as any)?.image_path || '';
-  const dialogueLines = (() => {
-    const d = (scene.step3 as any)?.dialogue;
-    const arr = d?.lines || d;
-    if (!Array.isArray(arr)) return '';
-    return arr
-      .map((l: any) => `${l.character}: ${l.text || l.line || ''}`)
-      .join('\n');
-  })();
 
   const handleRegenerate = async () => {
     try {
@@ -613,8 +607,9 @@ function Step5Content({
   const handleSavePrompt = async () => {
     try {
       setBusy(true);
+      const parsed = JSON.parse(jsonText);
       await api.put(`/api/projects/${projectId}/scenes/${sceneNum}`, {
-        step4: { video_prompt: videoPrompt },
+        step4: parsed,
       });
       onUpdate();
     } catch {
@@ -634,22 +629,16 @@ function Step5Content({
         </>
       )}
 
-      {/* Video prompt (editable) */}
-      <div className={styles.label}>{t('video_prompts')}</div>
+      {/* Video prompt JSON (editable) */}
+      <div className={styles.label}>{t('video_prompts')} JSON</div>
       <textarea
         className={styles.textarea}
-        value={videoPrompt}
-        onChange={e => setVideoPrompt(e.target.value)}
-        rows={5}
+        value={jsonText}
+        onChange={e => setJsonText(e.target.value)}
+        rows={10}
+        spellCheck={false}
+        style={{ fontFamily: 'var(--font-body)', fontSize: '11px' }}
       />
-
-      {/* Dialogue (read-only) */}
-      {dialogueLines && (
-        <>
-          <div className={styles.label}>{t('dialogue')}</div>
-          <div className={styles.readonlyText}>{dialogueLines}</div>
-        </>
-      )}
 
       <div className={styles.divider} />
 
