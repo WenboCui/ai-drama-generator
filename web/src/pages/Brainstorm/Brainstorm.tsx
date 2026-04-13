@@ -36,6 +36,7 @@ export default function Brainstorm() {
   const [referenceText, setReferenceText] = useState('');
   const [adaptationNotes, setAdaptationNotes] = useState('');
   const [inputText, setInputText] = useState('');
+  const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -84,6 +85,7 @@ export default function Brainstorm() {
       setSending(true);
       setError('');
       setInputText('');
+      setSelectedOptions([]);
       const data = await api.post<BrainstormSession>(`/api/projects/${id}/brainstorm/reply`, {
         content,
       });
@@ -93,6 +95,12 @@ export default function Brainstorm() {
     } finally {
       setSending(false);
     }
+  };
+
+  const toggleOption = (opt: string) => {
+    setSelectedOptions(prev =>
+      prev.includes(opt) ? prev.filter(o => o !== opt) : [...prev, opt]
+    );
   };
 
   const handleGenerate = async () => {
@@ -109,7 +117,17 @@ export default function Brainstorm() {
   };
 
   const handleSend = () => {
-    handleReply(inputText);
+    const parts: string[] = [];
+    if (selectedOptions.length > 0) {
+      parts.push(selectedOptions.join(', '));
+    }
+    if (inputText.trim()) {
+      parts.push(inputText.trim());
+    }
+    const combined = parts.join(' — ');
+    if (combined) {
+      handleReply(combined);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -177,8 +195,8 @@ export default function Brainstorm() {
                           {options.map((opt, oi) => (
                             <button
                               key={oi}
-                              className={styles.optionBtn}
-                              onClick={() => handleReply(opt)}
+                              className={`${styles.optionBtn} ${selectedOptions.includes(opt) ? styles.optionSelected : ''}`}
+                              onClick={() => toggleOption(opt)}
                               disabled={sending}
                             >
                               {opt}
@@ -214,7 +232,7 @@ export default function Brainstorm() {
             <button
               className={styles.sendBtn}
               onClick={handleSend}
-              disabled={!inputText.trim() || sending}
+              disabled={(!inputText.trim() && selectedOptions.length === 0) || sending}
             >
               {t('send')}
             </button>
