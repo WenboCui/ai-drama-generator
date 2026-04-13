@@ -51,6 +51,12 @@ export default function Workspace() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const prevScenesRef = useRef<Scene[]>([]);
+  const selectedSceneRef = useRef<Scene | null>(null);
+
+  const updateSelectedScene = useCallback((scene: Scene | null) => {
+    selectedSceneRef.current = scene;
+    setSelectedScene(scene);
+  }, []);
 
   const addToast = useCallback((message: string, type: 'success' | 'error') => {
     const newId = ++toastIdCounter;
@@ -111,11 +117,11 @@ export default function Workspace() {
         setScenes(newScenes);
 
         // Update selectedScene if it's open, so the drawer reflects latest data
-        if (selectedScene) {
+        if (selectedSceneRef.current) {
           const updated = newScenes.find(
-            s => s.scene_number === selectedScene.scene_number,
+            s => s.scene_number === selectedSceneRef.current!.scene_number,
           );
-          if (updated) setSelectedScene(updated);
+          if (updated) updateSelectedScene(updated);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : t('error'));
@@ -123,7 +129,7 @@ export default function Workspace() {
         if (showLoading) setLoading(false);
       }
     },
-    [id, t, detectStatusChanges, selectedScene],
+    [id, t, detectStatusChanges],
   );
 
   useEffect(() => {
@@ -286,7 +292,7 @@ export default function Workspace() {
                 key={scene.scene_number}
                 scene={scene}
                 currentStep={currentStep}
-                onClick={() => setSelectedScene(scene)}
+                onClick={() => updateSelectedScene(scene)}
               />
             ))}
           </div>
@@ -299,7 +305,7 @@ export default function Workspace() {
           currentStep={currentStep}
           characters={characters}
           projectId={id}
-          onClose={() => setSelectedScene(null)}
+          onClose={() => updateSelectedScene(null)}
           onUpdate={handleDrawerUpdate}
         />
       )}
