@@ -1,0 +1,70 @@
+.stepBar {
+  background: var(--bg-secondary);
+  padding: 18px 32px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.step {
+  font-family: var(--font-heading);
+  padding: 10px 20px;
+  border-radius: var(--btn-radius);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border-primary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.step:hover {
+  color: var(--text-muted);
+  border-color: var(--accent-primary);
+}
+
+.active {
+  color: var(--accent-highlight);
+  border-color: var(--accent-highlight);
+  position: relative;
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  width: 80%;
+  height: 2px;
+  background: var(--accent-highlight);
+  border-radius: 1px;
+  box-shadow: 0 0 8px var(--accent-highlight);
+}
+
+:global([data-theme="light"]) .active::before {
+  box-shadow: none;
+  background: var(--accent-highlight);
+  opacity: 0.6;
+}
+
+.active:hover {
+  color: var(--accent-highlight);
+  border-color: var(--accent-highlight);
+}
+
+.connector {
+  width: 16px;
+  height: 1px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.badge {
+  font-size: var(--font-size-label);
+  margin-left: 6px;
+  color: var(--text-muted);
+}

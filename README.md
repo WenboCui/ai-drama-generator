@@ -1,6 +1,6 @@
-# AI Drama Generator - CLI Version
+# AI Drama Generator
 
-AI 短剧动画生成工具 - 命令行版本 (Version B)
+AI 短剧动画生成工具 - CLI + Web UI
 
 ## 功能概述
 
@@ -363,8 +363,53 @@ MiniMax API is not configured. To enable real API:
 3. 设置 `veo.model = "veo-3.1-lite-generate-preview"`
 4. 设置 `veo.endpoint_base` (可选，默认 `https://generativelanguage.googleapis.com`)
 
-## 待开发 (Step 6)
+## Web UI
 
-- Step 5: 视频片段生成 (Veo 3.1 Lite Mock) ✅
-- Step 6: 音视频合成 (配音 + BGM)
-- Step 7: Web UI (Version A)
+### 快速启动
+
+```bash
+# 1. 安装后端依赖
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. 启动后端 (端口 8000)
+ADMIN_INVITE_CODE=your-invite-code JWT_SECRET_KEY=your-secret-key python -m uvicorn server.main:app --port 8000
+
+# 3. 安装前端依赖并启动 (端口 5173)
+cd web
+npm install
+npm run dev
+```
+
+打开 `http://localhost:5173`，用邀请码注册账号即可使用。
+
+### 环境变量
+
+| 变量 | 说明 | 默认值 |
+|------|------|--------|
+| `ADMIN_INVITE_CODE` | 注册邀请码 | `default-invite-code` |
+| `JWT_SECRET_KEY` | JWT 签名密钥 | `dev-secret-key-change-in-production` |
+
+### Web UI 功能
+
+- **项目管理**: 创建/删除多个短剧项目
+- **角色管理**: 上传角色参考图（支持多张）、编辑名称/描述
+- **5 步工作台**: 分镜 → 场景图 → 台词 → 视频 Prompt → 视频
+- **并行操作**: 各镜头独立操作，不需要等上一个完成
+- **实时状态**: 轮询刷新 + Toast 通知
+- **双主题**: 赛博朋克紫 (暗色) / 暖色中性 (亮色)，头部切换
+- **双语**: 中文 / English，头部切换
+- **用户认证**: JWT + 邀请码注册
+
+### 技术栈
+
+- **前端**: React 18 + Vite + TypeScript + CSS Modules + React Router
+- **后端**: FastAPI (Python) + JWT 认证
+- **存储**: 本地 JSON 文件 + 本地文件系统（接口已抽象，可替换为 MongoDB / Vercel Blob）
+
+## 待开发
+
+- 音视频合成 (TTS 配音 + BGM)
+- 视频拼接（多镜头合并为完整视频）
+- 接入真实 AI API (MiniMax / Google Imagen / Veo)
