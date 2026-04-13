@@ -585,7 +585,18 @@ function Step5Content({
   onUpdate: () => void;
 }) {
   const { t } = useI18n();
+  const [videoPrompt, setVideoPrompt] = useState(scene.step4?.video_prompt || '');
   const [busy, setBusy] = useState(false);
+
+  const imagePath = (scene.step2 as any)?.image_path || '';
+  const dialogueLines = (() => {
+    const d = (scene.step3 as any)?.dialogue;
+    const arr = d?.lines || d;
+    if (!Array.isArray(arr)) return '';
+    return arr
+      .map((l: any) => `${l.character}: ${l.text || l.line || ''}`)
+      .join('\n');
+  })();
 
   const handleRegenerate = async () => {
     try {
@@ -599,20 +610,66 @@ function Step5Content({
     }
   };
 
+  const handleSavePrompt = async () => {
+    try {
+      setBusy(true);
+      await api.put(`/api/projects/${projectId}/scenes/${sceneNum}`, {
+        step4: { video_prompt: videoPrompt },
+      });
+      onUpdate();
+    } catch {
+      /* handled by toast */
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <>
-      {scene.step5?.video_path ? (
-        <video
-          className={styles.videoPlayer}
-          src={scene.step5.video_path}
-          controls
-        />
-      ) : (
-        <div className={styles.label}>{t('video')} - {t('not_started')}</div>
+      {/* Scene image (first frame) */}
+      {imagePath && (
+        <>
+          <div className={styles.label}>{t('scene_images')} ({t('video')} {t('reference_images')})</div>
+          <img className={styles.imagePreview} src={imagePath} alt={`Scene ${sceneNum}`} />
+        </>
+      )}
+
+      {/* Video prompt (editable) */}
+      <div className={styles.label}>{t('video_prompts')}</div>
+      <textarea
+        className={styles.textarea}
+        value={videoPrompt}
+        onChange={e => setVideoPrompt(e.target.value)}
+        rows={5}
+      />
+
+      {/* Dialogue (read-only) */}
+      {dialogueLines && (
+        <>
+          <div className={styles.label}>{t('dialogue')}</div>
+          <div className={styles.readonlyText}>{dialogueLines}</div>
+        </>
+      )}
+
+      <div className={styles.divider} />
+
+      {/* Video result */}
+      {scene.step5?.video_path && (
+        <>
+          <div className={styles.label}>{t('video')}</div>
+          <video
+            className={styles.videoPlayer}
+            src={scene.step5.video_path}
+            controls
+          />
+        </>
       )}
 
       <div className={styles.btnRow}>
-        <button className={styles.btnPrimary} onClick={handleRegenerate} disabled={busy}>
+        <button className={styles.btnPrimary} onClick={handleSavePrompt} disabled={busy}>
+          {t('save')}
+        </button>
+        <button className={styles.btnGhost} onClick={handleRegenerate} disabled={busy}>
           {t('regenerate')}
         </button>
       </div>
