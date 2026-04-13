@@ -661,6 +661,16 @@ function Step5Content({
         <button className={styles.btnGhost} onClick={handleRegenerate} disabled={busy}>
           {t('regenerate')}
         </button>
+        {scene.step5?.video_path && (
+          <a
+            className={styles.btnGhost}
+            href={scene.step5.video_path}
+            download={`scene_${sceneNum}.mp4`}
+            style={{ textAlign: 'center', textDecoration: 'none' }}
+          >
+            {t('download')}
+          </a>
+        )}
       </div>
     </>
   );

@@ -55,6 +55,7 @@ const zhCN: Record<string, string> = {
   generate_dialogue: '生成对白',
   generate_video_prompt: '生成视频提示词',
   generate_video: '生成视频',
+  download: '下载',
 
   // Status
   not_started: '未开始',
