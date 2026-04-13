@@ -222,3 +222,43 @@
   border: 1px solid var(--border-primary);
   margin-top: 12px;
 }
+
+.btnAdvance {
+  font-family: var(--font-heading);
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btnAdvance:hover {
+  opacity: 0.85;
+}
+
+.btnAdvance:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnDone {
+  font-family: var(--font-heading);
+  width: 100%;
+  padding: 12px 20px;
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--status-done);
+  background: transparent;
+  color: var(--status-done);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: default;
+}

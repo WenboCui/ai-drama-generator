@@ -45,6 +45,8 @@ const en: Record<string, string> = {
   video: 'Video',
   generate: 'Generate',
   regenerate: 'Regenerate',
+  generate_scene_image: 'Generate Scene Image',
+  next_step: 'Advance to Next Step',
   regenerate_storyboard: 'Regenerate Storyboard',
   edit_script: 'Edit Script',
   reset: 'Reset',

@@ -111,6 +111,9 @@ function Step1Content({
     (scene.step1 as any)?.characters_in_shot || [],
   );
   const [busy, setBusy] = useState(false);
+  const [imgGenStatus, setImgGenStatus] = useState<'idle' | 'generating' | 'done'>(
+    (scene.step2 as any)?.status === 'completed' ? 'done' : 'idle'
+  );
 
   const toggleChar = (name: string) => {
     setSelectedChars(prev =>
@@ -147,6 +150,23 @@ function Step1Content({
     }
   };
 
+  const handleGenerateImage = async () => {
+    try {
+      setImgGenStatus('generating');
+      await api.post(`/api/projects/${projectId}/scenes/${sceneNum}/generate/step2`);
+      setImgGenStatus('done');
+      onUpdate();
+    } catch {
+      setImgGenStatus('idle');
+    }
+  };
+
+  const imgGenLabel = imgGenStatus === 'generating'
+    ? t('loading')
+    : imgGenStatus === 'done'
+    ? `${t('completed')} - ${t('scene_images')}`
+    : t('generate_scene_image');
+
   return (
     <>
       <div className={styles.label}>{t('description')}</div>
@@ -178,6 +198,17 @@ function Step1Content({
           {t('regenerate')}
         </button>
       </div>
+
+      <div className={styles.divider} />
+
+      <div className={styles.label}>{t('next_step')}</div>
+      <button
+        className={imgGenStatus === 'done' ? styles.btnDone : styles.btnAdvance}
+        onClick={handleGenerateImage}
+        disabled={imgGenStatus === 'generating'}
+      >
+        {imgGenLabel}
+      </button>
     </>
   );
 }
@@ -200,7 +231,9 @@ function Step2Content({
   onUpdate: () => void;
 }) {
   const { t } = useI18n();
-  const [prompt, setPrompt] = useState((scene.step1 as any)?.image_prompt || '');
+  const [prompt, setPrompt] = useState(
+    (scene.step1 as any)?.image_prompt || (scene.step1 as any)?.shot_description || ''
+  );
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
